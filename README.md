@@ -1,0 +1,16 @@
+# Kıvılcım
+
+100 karakterli, seçimlerle ilerleyen Türkçe date oyunu. Telefonda dikey oynanır, ana ekrana eklenince tam ekran ve internetsiz çalışır.
+
+Oyna: https://berkeszr.github.io/kivilcim/
+
+## Dosyalar
+
+| Dosya | İçinde ne var |
+|---|---|
+| `data.js` | 100 karakterin bilgileri |
+| `metin.js`, `cevre.js` | Diyaloglar, mekanlar, arkadaş çevreleri |
+| `hikaye.js` | 17 çevre hikayesi |
+| `esya.js` | Aksesuarlar, ev eşyaları, ev temaları |
+| `oyun.js` | Oyunun mantığı |
+| `img/`, `ses/` | Görseller ve İngilizce sesler |
