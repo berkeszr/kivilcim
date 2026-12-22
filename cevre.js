@@ -45,6 +45,9 @@ MEKAN_KONU && NASIL.splice(0, NASIL.length,
   ['Herkes birbirini tanır', 'Eski sevgilinin arkadaşı yeni date\'in olabilir. Nasıl ayrıldığın konuşulur.'],
   ['Görünüm ve ev', 'Butikten giyin, sevdiği tarzı ya da rengi giyersen fark eder. Mobilyacıdan aldığın her eşyanın bir faydası var.'],
   ['Hikayeler', '17 çevrenin her birinde üç bölümlük bir hikaye var. Seçimlerin sonu değiştirir, bulduğun sonlar yeni oyunda da kalır.'],
-  ['İlişki', 'Etkile, teklif et, sevgili ol, aynı eve taşın, evlen. İhmal edersen bağ zayıflar.']);
+  ['İlişki', 'Etkile, teklif et, sevgili ol, aynı eve taşın, evlen. İhmal edersen bağ zayıflar.'],
+  ['Kasaba', 'Mahallenin üst ucundan kasabaya çıkılır. Evlenen her çift boş bir eve taşınır, kira öder. Coinle ev yap, büyüt, bina dik, yeni mahalle aç.'],
+  ['Yeni karakter', 'Evlenince oyun bitmez. Aynı kasabada yeni biri olarak başla ya da eski karakterine dön. Coinler ortaktır.'],
+  ['Komşuluk', 'Evli çiftlere misafirliğe git, yemeğe çağır, sevgilinle çift buluşmasına çık. Dostluk büyüdükçe kapılar açılır.']);
 const TEKLIF = [['Sade bir cümleyle', 'D', 0, 'Seninle olmak istiyorum. Sevgilim olur musun?'], ['El yazısı mektupla', 'R', 10, 'Bunu yüzüne söyleyemedim, yazdım. Okur musun?'], ['Şakayla', 'K', 0, 'Seni sevgilim ilan ediyorum. İtiraz süresi üç saniye.'], ['Herkesin önünde', 'A', 0, 'Herkes bir saniye baksın! Bu insana bir sorum var.'], ['Çiçekle, onu dinleyerek', 'N', 40, 'Önce sen söyle: benimle nasıl hissediyorsun? Çünkü ben kalmak istiyorum.'], ['Kolyeyle', 'F', 220, 'Bunu takar mısın? Her bakışında sevgilini hatırla, yani beni.']];
 const SIR = ['yurt dışından bir iş teklifi almış', 'geçen yıl nişanı atmış', 'epey borcu varmış', 'eski sevgilisiyle hâlâ mesajlaşıyormuş', 'işinden ayrılmayı düşünüyormuş'];

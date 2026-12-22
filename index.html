@@ -153,6 +153,15 @@ textarea{width:100%;font:500 16px/1.4 ui-monospace,monospace;border:3px solid va
 claude-share{justify-self:center}
 #yatay{display:none}@media(orientation:landscape) and (max-height:480px){#yatay{position:fixed;inset:0;z-index:99;background:var(--gece);color:var(--krem);display:grid;place-items:center;text-align:center;padding:24px;font:700 24px/1.3 var(--bas)}}
 
+/* kasaba */
+.yapi{position:absolute;transform:translate(-50%,-97%);pointer-events:none}.harita>img.yapi{height:auto}.yapi.issiz{filter:grayscale(.55) brightness(.78)}
+.yerad.mini{font-size:14px;padding:3px 10px;min-height:28px;max-width:33%;overflow:hidden;text-overflow:ellipsis}.yerad.mini::after{inset:-9px -4px}.yerad.bos{background:#fff3e6c9;color:var(--soft)}.yerad.bos i{font-style:normal}.yerad.benim{background:var(--ates);color:#fff}
+.para{position:absolute;transform:translate(-50%,-50%);z-index:1110;display:flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:3px 10px 3px 5px;font:800 15px/1 var(--bas);min-height:32px;box-shadow:0 3px 0 #2e141b77;animation:zip 2.4s infinite}.para::after{content:"";position:absolute;inset:-7px}
+.kasalt{position:absolute;z-index:4;inset:auto 0 0;padding:14px 12px calc(14px + var(--alt));display:grid;gap:8px;background:linear-gradient(#241a1800,#241a18e6 45%)}.kasalt .cipler{padding:0 0 2px}.kasalt .cipler small{opacity:.7}
+.sec .cizgi i{width:auto;height:auto;border-radius:9px}.cift .kisi:last-child .fg{-webkit-mask-image:linear-gradient(90deg,#0000,#000 8%);mask-image:linear-gradient(90deg,#0000,#000 8%)}
+.masa{display:flex;gap:6px;flex:1;justify-content:flex-end}.masa .minik{width:48px;height:48px;border-radius:50%;opacity:.62;transition:.2s}.masa .minik.var{opacity:1;box-shadow:0 0 0 3px var(--sari);transform:scale(1.12)}
+.ikili{display:flex;flex:none}.sira>.ikili{flex:none}.ikili .minik{width:58px;height:58px;box-shadow:0 0 0 3px var(--krem)}.ikili .minik+.minik{margin-left:-14px}
+
 /* mesai */
 .hat{position:relative;height:64px;border-radius:20px;background:#fff;overflow:hidden}
 .hat .h{position:absolute;top:0;bottom:0;background:#8fd6b1}.hat .m{position:absolute;top:0;bottom:0;background:var(--iyi)}
@@ -176,6 +185,7 @@ claude-share{justify-self:center}
 <script src="cevre.js"></script>
 <script src="hikaye.js"></script>
 <script src="esya.js"></script>
+<script src="kasaba.js"></script>
 <script src="tablo.js"></script>
 <script src="oyun.js"></script>
 </body>

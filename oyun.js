@@ -43,7 +43,8 @@ const HI = (() => { // hediye çizimleri
 })();
 
 // ---------- kayıt ve ses ----------
-function yeniDurum(id) { return { v: 2, ben: id, coin: 250, gun: 1, saat: 0, enerji: 100, rehber: [], gecmis: [], gorulen: [id], pas: 0, aday: null, bekleyen: 0, canta: {}, bilgi: {}, isGun: 0, dateGun: 0, evGun: 0, kahveGun: 0, atisGun: 0, zam: 0, zamGun: 0, basari: 0, sokak: [], konusulan: [], ofis: [], bekle: [], sonEnt: '', giy: {}, dolap: [], esya: {}, tema: 'klasik', temalar: ['klasik'], hik: {} }; }
+function yeniDurum(id) { return { v: 2, ben: id, coin: 250, gun: 1, saat: 0, enerji: 100, rehber: [], gecmis: [], gorulen: [id], pas: 0, aday: null, bekleyen: 0, canta: {}, bilgi: {}, isGun: 0, dateGun: 0, evGun: 0, kahveGun: 0, atisGun: 0, zam: 0, zamGun: 0, basari: 0, sokak: [], konusulan: [], ofis: [], bekle: [], sonEnt: '', giy: {}, dolap: [], esya: {}, tema: 'klasik', temalar: ['klasik'], hik: {}, kas: yeniKas() }; }
+function yeniKas() { return { gun: 1, ciftler: [], ev: { 10: { sv: 1, renk: 0 }, 13: { sv: 1, renk: 1 }, 15: { sv: 1, renk: 3 } }, ac: [0, 1], bina: {}, kis: {}, es: [], odul: [], say: {}, sv: 0 }; }
 const ANAHTAR = 'kivilcim-1';
 var KOL = {}, S = null, AYAR = { laf: true, ses: true, muzik: false, hiz: true };
 try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || '{}'); S = k.S || null; Object.assign(AYAR, k.AYAR); } catch (e) { }
@@ -52,7 +53,7 @@ if (S) S = Object.assign(yeniDurum(S.ben), S);
 // Kayıt önce cihaza yazılır; hesap deposu varsa oraya da gider, böylece bilgisayar ve telefon aynı oyunu görür.
 let kayitTs = 0, sonKayit = '', bulut = null, bulutT = 0; try { kayitTs = JSON.parse(localStorage.getItem(ANAHTAR) || '{}').ts || 0; } catch (e) { }
 sonKayit = JSON.stringify(S); if (S && !kayitTs) kayitTs = 1; // eski sürümün kaydı
-const kaydet = () => { const j = JSON.stringify(S), yeni = j !== sonKayit; if (yeni) { sonKayit = j; kayitTs = Date.now(); } try { localStorage.setItem(ANAHTAR, JSON.stringify({ S, AYAR, ts: kayitTs })); } catch (e) { } if (yeni) bulutaYaz(); };
+const kaydet = () => { esitle(); const j = JSON.stringify(S), yeni = j !== sonKayit; if (yeni) { sonKayit = j; kayitTs = Date.now(); } try { localStorage.setItem(ANAHTAR, JSON.stringify({ S, AYAR, ts: kayitTs })); } catch (e) { } if (yeni) bulutaYaz(); };
 function bulutaYaz(hemen) { if (!bulut || !bulut.hazir) return; clearTimeout(bulutT); bulutT = setTimeout(bulutGonder, hemen ? 0 : 2500); }
 async function bulutGonder() {
   clearTimeout(bulutT); if (!bulut || !bulut.hazir) return; if (bulut.mesgul) { bulut.yine = true; return; }
@@ -102,13 +103,14 @@ const onay = (b, m, ev, f) => { const k = katman(`<h2 style="font-size:26px">${b
 
 // ---------- menü ----------
 function menu() {
+  kasGoc();
   const p = kar(KADRO), a = p[0], b = p.find(c => c.g !== a.g);
   ekran(`<div class="bg los" style="background-image:url(img/bg0.webp)"></div><div class="cift">${kisi(b, 0)}${kisi(a, 1)}</div>
   <div class="logo"><h1>Kıvılcım</h1><p>100 kişi, herkes birbirini tanıyor</p></div><div class="bos"></div>
-  <div class="menualt">${WEB && !kurulu() ? '<button class="btn krem" id="kur">Ana ekrana ekle</button>' : ''}${S ? `<button class="btn" id="devam">Devam et<small>${ilk(ID[S.ben])}, gün ${S.gun}</small></button>` : ''}<button class="btn ${S ? 'sari' : ''}" id="yeni">Yeni oyun</button><div class="sira"><button class="btn krem" id="nasil">Nasıl oynanır</button><button class="btn krem" id="ayar">Ayarlar</button></div><button class="btn krem" id="hik">Hikayeler<small>${kolSay()}/${kolTop} son bulundu</small></button></div>`);
+  <div class="menualt">${WEB && !kurulu() ? '<button class="btn krem" id="kur">Ana ekrana ekle</button>' : ''}${S ? `<button class="btn" id="devam">Devam et<small>${ilk(ID[S.ben])}, gün ${S.gun}${S.kas.ciftler.length ? `. Kasabada ${S.kas.ciftler.length} evli çift` : ''}</small></button>` : ''}<button class="btn ${S ? 'sari' : ''}" id="yeni">${S ? 'Yeni karakter' : 'Yeni oyun'}</button><div class="sira"><button class="btn krem" id="nasil">Nasıl oynanır</button><button class="btn krem" id="ayar">Ayarlar</button></div><button class="btn krem" id="hik">Hikayeler<small>${kolSay()}/${kolTop} son bulundu</small></button></div>`);
   bag('#hik', hikayeler); bag('#kur', kur);
   bag('#devam', () => gez(S.yer || 'ev')); bag('#nasil', nasil); bag('#ayar', () => ayarlar());
-  bag('#yeni', () => S ? onay('Baştan başlansın mı?', 'Yeni karakter seçince mevcut oyunun silinir.', 'Yeni oyun', cinsiyet) : cinsiyet());
+  bag('#yeni', () => S ? yeniKarakter(true) : cinsiyet());
 }
 // Kayıt kodu: oyunu bir cihazdan ya da adresten diğerine elle taşımak için
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, un64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
@@ -196,7 +198,7 @@ function butik(dukkan, sek = 'g', den = { ...S.giy }) {
 
 // ---------- ev eşyaları ----------
 const esyaVar = k => Object.keys(S.esya).some(i => ESYA[i][6] === k);
-const enMax = () => 100 + (esyaVar('enerji10') ? 10 : 0) + (esyaVar('enerji20') ? 20 : 0);
+const enMax = () => 100 + bina('sag') * 10 + (esyaVar('enerji10') ? 10 : 0) + (esyaVar('enerji20') ? 20 : 0);
 const vakitBonus = () => (esyaVar('vakit1') ? 1 : 0) + (esyaVar('vakit2') ? 2 : 0) + TEMA[S.tema][5];
 const evBg = () => TEMA[S.tema][3];
 const ESYA_YOL = HARITA => HARITA.ev;
@@ -227,7 +229,7 @@ function liste(g, filtre = 'Hepsi', kay = 0) {
   const l = hep.filter(uy);
   ekran(`<div class="ust"><button class="yuvar" id="g" aria-label="Geri">${IK.geri}</button><div><h2 style="font-size:25px">Kim olacaksın?</h2><small class="soluk" style="font-weight:700">${l.length} ${g === 'k' ? 'kadın' : 'erkek'}</small></div></div>
   <div class="cipler">${kat.map(k => `<button data-k="${k}" aria-pressed="${k === filtre}">${k}</button>`).join('')}</div>
-  <div class="kaydir" id="lst" style="flex:1"><div class="izgara">${l.map(c => `<button class="kisikart" data-c="${c.id}" style="background:${zemin(c)}">${kucuk(c)}<div><b>${c.ad}, ${c.yas}</b><small>${c.is}</small></div></button>`).join('')}</div></div>
+  <div class="kaydir" id="lst" style="flex:1"><div class="izgara">${l.map(c => `<button class="kisikart" data-c="${c.id}" style="background:${zemin(c)}">${kucuk(c)}<div><b>${c.ad}, ${c.yas}</b><small>${evliMi(c.id) ? `${ilk(ID[esiKim(evliMi(c.id), c.id)])} ile evli` : c.is}</small></div></button>`).join('')}</div></div>
   <div class="sabit"><button class="btn sari" id="rast">Rastgele seç</button></div>`, 'duz');
   const L = $('#lst'); L.scrollTop = kay; const on = $('.cipler [aria-pressed=true]'); on.parentNode.scrollLeft = on.offsetLeft - 120;
   bag('#g', cinsiyet); bag('[data-k]', b => liste(g, b.dataset.k)); bag('#rast', () => dosyaSec(sec(l), g, filtre, L.scrollTop)); bag('[data-c]', b => dosyaSec(ID[b.dataset.c], g, filtre, L.scrollTop));
@@ -237,34 +239,34 @@ function dosya(c, m = 0) {
   return `<div class="portre" style="background:${zemin(c)}">${kisi(c, m)}<div class="ad"><h2>${c.ad}, ${c.yas}</h2><b>${c.is}</b></div></div>
   <blockquote>“${c.soz}”</blockquote><p>${c.bio}</p>
   <div><span class="etk">${YON[c.g][c.yon]}</span> <span class="etk">${BEDEN[c.look[3]]}</span> <span class="etk">${c.kat}</span></div>
-  <dl><div><dt>İlgi alanı</dt><dd>${c.hobi}</dd></div><div><dt>Yemek</dt><dd>${c.yemek}</dd></div><div><dt>Müzik</dt><dd>${c.muzik}</dd></div><div><dt>İçki</dt><dd>${ALKOL[c.alkol]}</dd></div><div><dt>Sevdiği renk</dt><dd>${RENK[c.renk][0]}</dd></div><div><dt>Hayali</dt><dd>${c.hayal}</dd></div><div><dt>Sinir olduğu</dt><dd>${c.sinir}</dd></div>
+  <dl>${evliMi(c.id) ? `<div><dt>Evli</dt><dd>${ID[esiKim(evliMi(c.id), c.id)].ad} ile, kasabada</dd></div>` : ''}<div><dt>İlgi alanı</dt><dd>${c.hobi}</dd></div><div><dt>Yemek</dt><dd>${c.yemek}</dd></div><div><dt>Müzik</dt><dd>${c.muzik}</dd></div><div><dt>İçki</dt><dd>${ALKOL[c.alkol]}</dd></div><div><dt>Sevdiği renk</dt><dd>${RENK[c.renk][0]}</dd></div><div><dt>Hayali</dt><dd>${c.hayal}</dd></div><div><dt>Sinir olduğu</dt><dd>${c.sinir}</dd></div>
   <div><dt>Artı puan</dt><dd class="arti">${art.join('. ')}</dd></div><div><dt>Eksi puan</dt><dd class="eksi">${[...c.gic].map(x => TARZ[x][2]).join('. ')}</dd></div>
   <div><dt>Çevresi</dt><dd>${GRUBU[c.id].ad}: ${GRUBU[c.id].u.filter(x => x !== c.id).slice(0, 4).map(x => ID[x].ad).join(', ')}</dd></div><div><dt>Sevdiği ortam</dt><dd>${S && (S.bilgi[c.id] || S.ben === c.id) || !S ? c.mk.map(x => MEKAN[x][0]).join(', ') : '<span class="soluk">Bilmiyorsun. Arkadaşlarına sor.</span>'}</dd></div>
   <div><dt>Hediye ipucu</dt><dd>${HEDIYE[a][2]}${b ? '. ' + HEDIYE[b][2] : ''}. ${c.hk.map(x => HEDIYE[x][3]).join('. ')}</dd></div>
   <div><dt>Zorluk</dt><dd>${['Kolay ısınır', 'Biraz naz yapar', 'Zor beğenir', 'Çok seçici', 'Neredeyse imkansız'][c.zor - 1]}</dd></div></dl>`;
 }
 function dosyaSec(c, g, f, kay) {
-  ekran(`<div class="ust"><button class="yuvar" id="g" aria-label="Geri">${IK.geri}</button><div class="bos"></div><span class="hap">${COIN}${MAAS[c.kat]} maaş</span></div><div class="kaydir" style="flex:1;padding:0 14px 110px;display:grid;gap:14px;align-content:start">${dosya(c)}</div><div class="sabit"><button class="btn" id="bas">${ilk(c)} olarak başla</button></div>`, 'duz');
+  ekran(`<div class="ust"><button class="yuvar" id="g" aria-label="Geri">${IK.geri}</button><div class="bos"></div><span class="hap">${COIN}${MAAS[c.kat]} maaş</span></div><div class="kaydir" style="flex:1;padding:0 14px 110px;display:grid;gap:14px;align-content:start">${dosya(c)}</div><div class="sabit"><button class="btn" id="bas">${evliMi(c.id) ? `${ilk(c)} olarak evli hayata gir` : S && S.kas.kis[c.id] ? 'Kaldığın yerden devam et' : `${ilk(c)} olarak başla`}</button></div>`, 'duz');
   bag('#g', () => liste(g, f, kay));
-  bag('#bas', () => { S = yeniDurum(c.id); S.ofis = kar(KADRO.filter(x => x.id !== c.id)).slice(0, 2).map(x => x.id); sokakDoldur(); giyin(); cal('buyuk'); gez('ev', null, 'Burası senin evin. Zemine dokunarak gez. Kanepedeki telefonla ilk eşleşmene bakabilirsin.'); });
+  bag('#bas', () => { if (S) return gec(c.id); S = yeniDurum(c.id); S.ofis = kar(KADRO.filter(x => x.id !== c.id)).slice(0, 2).map(x => x.id); sokakDoldur(); giyin(); cal('buyuk'); gez('ev', null, 'Burası senin evin. Zemine dokunarak gez. Kanepedeki telefonla ilk eşleşmene bakabilirsin.'); });
 }
 
 // ---------- durum yardımcıları ----------
-const uyar = (a, b) => a.id !== b.id && ist(a, b) && ist(b, a);
+const uyar = (a, b) => a.id !== b.id && !mesgul(b.id) && ist(a, b) && ist(b, a);
 const ist = (a, b) => a.yon === 'B' || (a.yon === 'G') === (a.g === b.g);
 const esik = c => 55 + c.zor * 8;
 const rel = id => S.rehber.find(r => r.id === id);
-const birlikte = r => r && (r.asama === 'sevgili' || r.asama === 'ev');
+const evde = r => r && (r.asama === 'ev' || r.asama === 'evli'), birlikte = r => r && (r.asama === 'sevgili' || evde(r));
 const sevgili = () => S.rehber.find(birlikte);
 // taşınmak ve evlenmek için hem bağ hem zaman gerekir
 const tasinir = r => r.bag >= 75 && S.gun - (r.svGun || 0) >= 5, evlenir = r => r.bag >= 95 && S.gun - (r.tasGun || 0) >= 7;
 const deger = r => birlikte(r) ? r.bag : r.puan;
 const oyna = (r, d) => { const k = birlikte(r) ? 'bag' : 'puan'; r[k] = sinir(Math.round(r[k] + d), 0, 100); };
-const yeniRel = (id, puan = 10) => { const r = { id, puan, date: 0, asama: 'flort', yalan: [], konu: [], hediye: [], mekan: [], olay: [], ara: 0, hafta: 0, tarih: S.gun }; S.rehber.push(r); if (!S.gorulen.includes(id)) S.gorulen.push(id); return r; };
-const kapat = (id, neden, t) => { const r = rel(id); if (!r) return; S.rehber = S.rehber.filter(x => x !== r); S.gecmis = S.gecmis.filter(x => x.id !== id); S.gecmis.unshift({ id, n: neden, d: r.date, h: r.hafta || 0, t: t || 'notr' }); };
+const yeniRel = (id, puan = 10) => { const r = { id, puan, date: 0, asama: 'flort', yalan: [], konu: [], hediye: [], mekan: [], olay: [], ara: 0, hafta: 0, tarih: S.gun }; S.rehber.push(r); S.kas.es = S.kas.es.filter(e => e.a !== id && e.b !== id); if (!S.gorulen.includes(id)) S.gorulen.push(id); return r; };
+const kapat = (id, neden, t) => { const r = rel(id); if (!r) return; if (r.asama === 'evli') bosan(id); S.rehber = S.rehber.filter(x => x !== r); S.gecmis = S.gecmis.filter(x => x.id !== id); S.gecmis.unshift({ id, n: neden, d: r.date, h: r.hafta || 0, t: t || 'notr' }); };
 const yor = n => { S.enerji = sinir(S.enerji - n, 0, enMax()); };
 const eskisi = id => S.gecmis.find(x => x.id === id);
-const maas = () => Math.round(MAAS[ID[S.ben].kat] * (1 + S.zam * .15));
+const maas = () => Math.round(MAAS[ID[S.ben].kat] * (1 + S.zam * .15) * (1 + bina('kut') * .1));
 const sokakDoldur = () => { // sokakta bugün kimler var: tanıdık çevresi daha sık çıkar
   const cevre = [...S.rehber, ...S.gecmis].map(x => x.id), yakin = KADRO.filter(c => c.id !== S.ben && !rel(c.id) && cevre.some(i => arkadas(i, c.id))), esk = S.gecmis.map(x => ID[x.id]);
   const l = []; if (yakin.length) l.push(sec(yakin)); if (esk.length && Math.random() < .35) l.push(sec(esk)); while (l.length < 3) { const x = sec(KADRO); if (x.id !== S.ben && !birlikte(rel(x.id)) && !l.includes(x)) l.push(x); }
@@ -278,7 +280,7 @@ const HARITA = {
   ev: { ad: 'Evin', img: 0, boy: 12.5, giris: [50, 75], yol: [[34, 27, 50, 46], [52, 27, 77, 37], [52, 30, 62, 46], [38, 42, 78, 77], [24, 40, 60, 48], [14, 38, 50, 45], [18, 65, 78, 77]], engel: [],
     nokta: [['Yatak', 23, 28, 35, 33, () => uyu()], ['Buzdolabı', 57, 19, 58, 30, () => buzdolabi()], ['Telefon', 20, 55, 38, 64, () => telefon()], ['Albüm', 79, 53, 75, 56, () => gecmis()], ['Gardırop', 79, 70, 74, 69, () => butik(false)], ['Dışarı çık', 50, 84, 50, 76, () => gez('sokak', [38, 82])]] },
   sokak: { ad: 'Mahalle', img: 1, boy: 9.5, giris: [50, 70], yol: [[42, 4, 60, 42], [22, 39, 88, 45], [20, 44, 88, 61], [41, 58, 62, 97], [33, 63, 45, 97], [62, 40, 90, 45], [60, 76, 78, 84], [12, 38, 42, 42]], engel: [[50, 51.5, 27, 10], [37.5, 83.5, 4, 2.4]],
-    nokta: [['Evin', 21, 74, 37, 88, () => gez('ev')], ['Ofis', 22, 22, 24, 40, () => S.saat > 0 ? bilgiVer('Ofis kapalı', 'Bu saatte sadece temizlik görevlisi var. Sabah gel.') : gez('ofis')], ['Market', 80, 30, 78, 43, () => S.saat > 1 ? bilgiVer('Market kapandı', 'Kepenkler inmiş. Yarın yine açılır.') : gez('market')], ['Butik', 74, 14, 58, 16, () => butik(true)], ['Mobilyacı', 38, 12, 45, 14, () => mobilyaci()], ['Kafe', 50, 46, 29, 57, () => kafe()], ['Park', 78, 72, 72, 80, () => park()]] },
+    nokta: [['Evin', 21, 74, 37, 88, () => gez('ev')], ['Ofis', 22, 22, 24, 40, () => S.saat > 0 ? bilgiVer('Ofis kapalı', 'Bu saatte sadece temizlik görevlisi var. Sabah gel.') : gez('ofis')], ['Market', 80, 30, 78, 43, () => S.saat > 1 ? bilgiVer('Market kapandı', 'Kepenkler inmiş. Yarın yine açılır.') : gez('market')], ['Butik', 74, 14, 58, 16, () => butik(true)], ['Mobilyacı', 38, 12, 45, 14, () => mobilyaci()], ['Kafe', 50, 46, 29, 57, () => kafe()], ['Park', 78, 72, 72, 80, () => park()], ['Kasaba', 51, 7, 51, 5, () => gez('m1')]] },
   ofis: { ad: 'Ofis', img: 2, boy: 9.5, giris: [50, 80], yol: [[43, 28, 57, 90], [32, 48.5, 60, 52], [38, 27, 72, 32], [44, 80, 66, 88]], engel: [],
     nokta: [['Masan', 24, 47, 35, 50.5, () => S.isGun === S.gun ? bilgiVer('Bugünlük bitti', 'Mesaini yaptın. Yarın devam.') : S.enerji < 35 ? yorgun() : mesai()], ['Kahve köşesi', 78, 21, 68, 30, () => kahve()], ['Patronun', 50, 16, 50, 29.5, () => patron()], ['Çıkış', 50, 92, 50, 87, () => gez('sokak', [30, 41])]] },
   market: { ad: 'Market', img: 3, boy: 11, giris: [50, 74], yol: [[28, 30, 64, 77], [64, 57, 84, 77], [40, 77, 60, 92]], engel: [],
@@ -306,13 +308,13 @@ const yorgun = () => bilgiVer('Çok yorgunsun', 'Buna enerjin yetmiyor. Bir şey
 const YERTUTAR = { ev: { ev: [[62, 52], [66, 68]] }, sokak: { npc: [[54, 31], [76, 57], [55, 90]] }, ofis: { npc: [[50, 40], [60, 30]] } };
 function gez(yer, bas, not) {
   if (yer === 'ev') evEngel();
-  const h = HARITA[yer]; if (S.bekleyen) { S.coin += S.bekleyen; S.bekleyen = 0; } S.yer = yer; kaydet();
-  const sv = sevgili(), npc = yer === 'sokak' ? S.sokak.map((i, k) => [ID[i], ...YERTUTAR.sokak.npc[k % 3]]) : yer === 'ofis' ? S.ofis.map((i, k) => [ID[i], ...YERTUTAR.ofis.npc[k]]) : yer === 'ev' && sv && sv.asama === 'ev' ? [[ID[sv.id], ...sec(YERTUTAR.ev.ev)]] : [];
+  const h = HARITA[yer]; if (h.kur) h.kur(); if (S.bekleyen) { S.coin += S.bekleyen; S.bekleyen = 0; } S.yer = yer; kaydet();
+  const sv = sevgili(), npc = h.npc ? h.npc : yer === 'sokak' ? S.sokak.map((i, k) => [ID[i], ...YERTUTAR.sokak.npc[k % 3]]) : yer === 'ofis' ? S.ofis.map((i, k) => [ID[i], ...YERTUTAR.ofis.npc[k]]) : yer === 'ev' && sv && evde(sv) ? [[ID[sv.id], ...sec(YERTUTAR.ev.ev)]] : [];
   let p = [...(bas || h.giris)], yol = [], var1 = null, son = 0;
-  const e = ekran(`<div class="harita" id="hr"><img src="img/harita${h.img}.webp" alt="${h.ad}, kuş bakışı" draggable="false">${yer === 'ev' ? esyaCiz() : ''}${npc.map(n => yuruyen(n[0], n[1], n[2], h.boy, 'npc')).join('')}${yuruyen(ID[S.ben], p[0], p[1], h.boy, 'ben')}${S.saat ? `<div class="tul t${S.saat}"></div>` : ''}${h.nokta.map((n, i) => `<button class="yerad" data-y="${i}" style="left:${n[1]}%;top:${n[2]}%">${n[0]}</button>`).join('')}${npc.map(n => `<button class="kisiad ${rel(n[0].id) ? 'tan' : eskisi(n[0].id) ? 'esk' : ''}" data-p="${n[0].id}" style="left:${n[1]}%;top:${n[2] - h.boy}%">${ilk(n[0])}</button>`).join('')}</div>${ustCubuk()}${yer === 'ev' && Object.keys(S.esya).length ? '<button id="duz">Eşyaları taşı</button>' : ''}${not ? `<button class="notbalon">${not}</button>` : ''}`, 'gezi');
+  const e = ekran(`<div class="harita" id="hr"><img src="img/harita${h.img}.webp" alt="${h.ad}, kuş bakışı" draggable="false">${yer === 'ev' ? esyaCiz() : h.ek || ''}${npc.map(n => yuruyen(n[0], n[1], n[2], h.boy, 'npc')).join('')}${yuruyen(ID[S.ben], p[0], p[1], h.boy, 'ben')}${S.saat ? `<div class="tul t${S.saat}"></div>` : ''}${h.nokta.map((n, i) => `<button class="yerad ${n[6] || ''}" data-y="${i}" style="left:${n[1]}%;top:${n[2]}%">${n[0]}</button>`).join('')}${npc.filter(n => n[3] !== '').map(n => `<button class="kisiad ${rel(n[0].id) ? 'tan' : eskisi(n[0].id) ? 'esk' : ''}" data-p="${n[0].id}" style="left:${n[1] + (n[3] ? 3.2 : 0)}%;top:${n[2] - h.boy}%">${n[3] || ilk(n[0])}</button>`).join('')}</div>${ustCubuk()}${yer === 'ev' && Object.keys(S.esya).length ? '<button id="duz">Eşyaları taşı</button>' : ''}${h.alt || ''}${not ? `<button class="notbalon">${not}</button>` : ''}`, 'gezi');
   const t0 = tur, H = $('#hr'), B = $('.ben', H);
   const olcu = () => { const w = e.clientWidth, y = e.clientHeight, W = Math.max(w, y * 9 / 16); H.style.width = W + 'px'; H.style.height = W * 16 / 9 + 'px'; kam(true); };
-  let kx = null, ky = null; const kam = an => { const w = e.clientWidth, y = e.clientHeight, W = H.offsetWidth, Y = H.offsetHeight, tx = sinir(w / 2 - p[0] / 100 * W, w - W, 0), ty = sinir(y / 2 - p[1] / 100 * Y, y - Y, UST_BOSLUK()); kx = an || kx === null ? tx : kx + (tx - kx) * .12; ky = an || ky === null ? ty : ky + (ty - ky) * .12; H.style.transform = `translate(${kx}px,${ky}px)`; };
+  let kx = null, ky = null; const kam = an => { const w = e.clientWidth, y = e.clientHeight, W = H.offsetWidth, Y = H.offsetHeight, tx = sinir(w / 2 - p[0] / 100 * W, w - W, 0), ty = sinir(y / 2 - p[1] / 100 * Y, y - Y - (h.alt ? 92 : 0), UST_BOSLUK()); kx = an || kx === null ? tx : kx + (tx - kx) * .12; ky = an || ky === null ? ty : ky + (ty - ky) * .12; H.style.transform = `translate(${kx}px,${ky}px)`; };
   const izle = new ResizeObserver(() => tur === t0 ? olcu() : izle.disconnect()); izle.observe(e); olcu();
   const git = (hedef, f) => { yol = rota(h, p, hedef); var1 = f; const n = $('.notbalon'); n && n.remove(); if (!yol.length) { var1 = null; f && f(); } };
   const adim = t => {
@@ -326,7 +328,7 @@ function gez(yer, bas, not) {
   bag('#duz', () => H.classList.contains('duzen') ? gez('ev') : duzenle());
   H.addEventListener('click', ev => { if (ev.target.closest('button') || H.classList.contains('duzen')) return; const pt = ev.target.closest('.esya'); if (pt && /kedi|kopek/.test(pt.dataset.e)) { const k = S.esya[pt.dataset.e]; return git([k[0] + 7, k[1] + 1], () => { cal('iyi'); if (S.sevGun !== S.gun) { S.sevGun = S.gun; yor(-8); gez('ev', p, `${pt.dataset.e === 'm_kedi' ? 'Tarçın mırladı' : 'Karamel kuyruğunu salladı'}. Enerjin 8 arttı.`); } }); } const r = H.getBoundingClientRect(); git([(ev.clientX - r.left) / r.width * 100, (ev.clientY - r.top) / r.height * 100]); });
   bag('[data-y]', b => { const n = h.nokta[+b.dataset.y]; git([n[3], n[4]], n[5]); }, H);
-  bag('[data-p]', b => { const n = npc.find(x => x[0].id === b.dataset.p); git([n[1] + (n[1] > 60 ? -9 : 9), n[2] + 1], () => karsilas(n[0])); }, H);
+  bag('[data-p]', b => { const n = npc.find(x => x[0].id === b.dataset.p); git([n[1] + (n[1] > 60 ? -9 : 9), n[2] + 1], () => h.npcf ? h.npcf(n[0].id) : karsilas(n[0])); }, H); if (h.bag) h.bag(H);
   bag('#ay', () => ayarlar(true)); bag('#tel', () => telefon()); bag('.notbalon', b => b.remove()); setTimeout(() => { const n = tur === t0 && $('.notbalon'); n && n.remove(); }, 2500 + (not || '').length * 55);
 }
 const ev = not => gez('ev', null, not);
@@ -338,8 +340,8 @@ function uyu() {
 }
 function geceGec() {
   const haber = []; S.gun++; S.saat = 0; S.enerji = enMax(); S.pas = 0;
-  for (const r of [...S.rehber]) { r.ara = (r.ara || 0) + 1; if (birlikte(r)) { r.bag = sinir(r.bag - (r.ara > 3 ? 5 : esyaVar('kedi') ? 0 : 1), 0, 100); if (r.asama === 'ev') { S.coin += 25; } if (r.ara === 4) haber.push(`${ilk(ID[r.id])} ihmal edildiğini hissediyor.`); if (r.bag <= 0) { haber.push(`${ilk(ID[r.id])} bir not bıraktı: "Seni beklemekten yoruldum." Ayrıldınız.`); kapat(r.id, 'Seni terk etti', 'kotu'); } } else if (r.ara > 4) { r.puan -= 4; if (r.puan <= 0) { haber.push(`${ilk(ID[r.id])} artık yazmıyor.`); kapat(r.id, 'Uzun süre aramadın'); } } }
-  sokakDoldur(); kaydet(); tur++; const g = document.createElement('button'); g.className = 'gece'; g.innerHTML = `<span>Gün ${S.gun}${haber.length ? `<small>${haber.join('<br>')}</small>` : ''}</span>`; app.append(g);
+  for (const r of [...S.rehber]) { r.ara = (r.ara || 0) + 1; if (birlikte(r)) { r.bag = sinir(r.bag - (r.ara > 3 ? 5 : esyaVar('kedi') ? 0 : 1), 0, 100); if (evde(r)) S.coin += 25; if (r.ara === 4) haber.push(`${ilk(ID[r.id])} ihmal edildiğini hissediyor.`); if (r.bag <= 0) { haber.push(`${ilk(ID[r.id])} bir not bıraktı: "Seni beklemekten yoruldum." Ayrıldınız.`); kapat(r.id, 'Seni terk etti', 'kotu'); } } else if (r.ara > 4) { r.puan -= 4; if (r.puan <= 0) { haber.push(`${ilk(ID[r.id])} artık yazmıyor.`); kapat(r.id, 'Uzun süre aramadın'); } } }
+  haber.push(...kasabaGece()); sokakDoldur(); kaydet(); tur++; const g = document.createElement('button'); g.className = 'gece'; g.innerHTML = `<span>Gün ${S.gun}${haber.length ? `<small>${haber.join('<br>')}</small>` : ''}</span>`; app.append(g);
   g.addEventListener('click', () => { g.remove(); entrika(); });
 }
 function buzdolabi() { if (S.evGun === S.gun) return bilgiVer('Dolap tamtakır', 'Bugünlük yiyecek bu kadardı. Marketten bir şeyler al.'); S.evGun = S.gun; yor(-20); cal('iyi'); gez('ev', [58, 30], 'Dünden kalan makarna. Enerjin 20 arttı.'); }
@@ -371,7 +373,7 @@ function park() {
   if (S.atisGun === S.gun) return bilgiVer('Park', 'Bugün yürüyüşünü yaptın. Ördekler seni tanıdı.'); S.atisGun = S.gun; const x = Math.random();
   if (x < .35) { const p = 10 + rnd(25); S.coin += p; return gez('sokak', [72, 80], `Bankın altında ${p} coin buldun.`); }
   if (x < .7) { yor(-15); return gez('sokak', [72, 80], 'Temiz hava. Enerjin 15 arttı.'); }
-  const u = KADRO.filter(c => uyar(ID[S.ben], c) && !rel(c.id) && !eskisi(c.id)); return tanisma(sec(u), 5);
+  const u = KADRO.filter(c => uyar(ID[S.ben], c) && !rel(c.id) && !eskisi(c.id)); if (!u.length) return bilgiVer('Park', 'Banklarda sadece çiftler oturuyor. Sana göre bekar kalmamış.'); return tanisma(sec(u), 5);
 }
 
 // ---------- mesai ----------
@@ -390,12 +392,12 @@ async function mesai() {
 }
 
 // ---------- telefon ----------
-const ASAMA = { flort: 'Flört', sevgili: 'Sevgilin', ev: 'Birlikte yaşıyorsunuz' };
+const ASAMA = { flort: 'Flört', sevgili: 'Sevgilin', ev: 'Birlikte yaşıyorsunuz', evli: 'Evlisiniz' };
 function telefon() {
   const sv = sevgili(), kart = r => {
     const c = ID[r.id], b = birlikte(r), et = !b && r.puan >= esik(c);
-    return `<div class="tkart"><button class="sira" data-d="${c.id}" style="align-items:center;text-align:left;width:100%">${minik(c)}<span><b style="font:700 19px/1.1 var(--bas);display:block">${c.ad}</b><small class="soluk" style="font-weight:700;font-size:14px">${b ? ASAMA[r.asama] : et ? 'Etkilendi, teklif bekliyor' : `Flört, ${r.date} buluşma`}${r.ara > 3 ? ', kırgın' : ''}${S.hik[hikNo(r.id)] && !S.hik[hikNo(r.id)].bitti ? `<br>Hikaye: ${HIKAYE[hikNo(r.id)].ad}` : ''}</small><span class="cizgi" style="display:block"><i style="width:${deger(r)}%"></i><u style="left:${b ? (r.asama === 'ev' ? 95 : 75) : esik(c)}%"></u></span></span></button>
-    <div class="sira">${b ? `<button class="btn kck" data-o="${c.id}">Birlikte vakit</button>` : ''}<button class="btn kck ${b ? 'sari' : ''}" data-b="${c.id}">Buluşma</button>${et && !sv ? `<button class="btn kck sari" data-t="${c.id}">Teklif et</button>` : r.asama === 'sevgili' && tasinir(r) ? `<button class="btn kck krem" data-e="${c.id}">Taşınalım</button>` : r.asama === 'ev' && evlenir(r) ? `<button class="btn kck krem" data-v="${c.id}">Evlenelim</button>` : `<button class="btn kck krem" data-a="${c.id}">${b ? 'Ayrıl' : 'Bitir'}</button>`}</div></div>`;
+    return `<div class="tkart"><button class="sira" data-d="${c.id}" style="align-items:center;text-align:left;width:100%">${minik(c)}<span><b style="font:700 19px/1.1 var(--bas);display:block">${c.ad}</b><small class="soluk" style="font-weight:700;font-size:14px">${b ? ASAMA[r.asama] : et ? 'Etkilendi, teklif bekliyor' : `Flört, ${r.date} buluşma`}${r.ara > 3 ? ', kırgın' : ''}${S.hik[hikNo(r.id)] && !S.hik[hikNo(r.id)].bitti ? `<br>Hikaye: ${HIKAYE[hikNo(r.id)].ad}` : ''}</small><span class="cizgi" style="display:block"><i style="width:${deger(r)}%"></i><u style="left:${b ? (r.asama === 'sevgili' ? 75 : 95) : esik(c)}%"></u></span></span></button>
+    <div class="sira">${b ? `<button class="btn kck" data-o="${c.id}">Birlikte vakit</button>` : ''}<button class="btn kck ${b ? 'sari' : ''}" data-b="${c.id}">Buluşma</button>${et && !sv ? `<button class="btn kck sari" data-t="${c.id}">Teklif et</button>` : r.asama === 'sevgili' && tasinir(r) ? `<button class="btn kck krem" data-e="${c.id}">Taşınalım</button>` : r.asama === 'ev' && evlenir(r) ? `<button class="btn kck krem" data-v="${c.id}">Evlenelim</button>` : `<button class="btn kck krem" data-a="${c.id}">${r.asama === 'evli' ? 'Boşan' : b ? 'Ayrıl' : 'Bitir'}</button>`}</div></div>`;
   };
   const k = katman(`<h2 style="font-size:26px">Telefon</h2>${S.bekle.length ? `<button class="btn sari" id="msj">${S.bekle.length} yeni mesaj</button>` : ''}${S.rehber.map(kart).join('') || '<p>Rehber boş. Yeni biriyle tanışmanın tam zamanı.</p>'}<button class="btn" id="yeni" ${S.rehber.length >= 4 ? 'disabled' : ''}>Yeni biriyle tanış${S.rehber.length >= 4 ? '<small>Rehber dolu, önce birini bitir</small>' : sv ? `<small>${ilk(ID[sv.id])} bilmemeli</small>` : ''}</button><button class="btn krem" data-kapat>Kapat</button>`);
   const f = (q, g) => bag(q, b => { k.remove(); g(b.dataset); }, k);
@@ -412,7 +414,8 @@ const bag2 = id => { const t = [...S.rehber, ...S.gecmis].filter(x => arkadas(x.
 function aday(yeni) {
   const ben = ID[S.ben], uy = c => uyar(ben, c) && !S.gorulen.includes(c.id) && !rel(c.id); let hav = KADRO.filter(uy);
   if (!hav.length) { S.gorulen = [S.ben, ...S.gecmis.map(x => x.id)]; hav = KADRO.filter(uy); } if (!hav.length) { S.gorulen = [S.ben]; hav = KADRO.filter(uy); }
-  if (!S.aday || yeni || rel(S.aday)) { const ark = hav.filter(c => bag2(c.id)); S.aday = sec(ark.length && Math.random() < .4 ? ark : hav).id; S.gorulen.push(S.aday); } kaydet();
+  if (!hav.length) return bilgiVer('Bekar kalmadı', 'Kasabada sana uygun herkes evlendi. Bunda senin de payın var.');
+  if (!S.aday || yeni || rel(S.aday) || mesgul(S.aday)) { const ark = hav.filter(c => bag2(c.id)); S.aday = sec(ark.length && Math.random() < .4 ? ark : hav).id; S.gorulen.push(S.aday); } kaydet();
   const c = ID[S.aday], kal = 3 - S.pas, o = bag2(c.id), sv = sevgili();
   ekran(`<div class="ust"><button class="yuvar" id="g" aria-label="Geri dön">${IK.geri}</button><h2 style="font-size:25px">Bugünkü eşleşmen</h2></div><div class="kaydir" style="flex:1;padding:0 14px 110px;display:grid;gap:14px;align-content:start">${o ? `<div class="uyarikart">${minik(ID[o.id])}<span><b>${ilk(ID[o.id])} ile arkadaş.</b> ${GRUBU[c.id].ad}. ${o.t === 'kotu' ? 'Senin hakkında hoş şeyler duymamış.' : o.t === 'iyi' ? 'Senin için "düzgün biri" demişler.' : o.t ? 'Seni duymuş.' : 'Şu an onunla da görüşüyorsun. Dikkat.'}</span></div>` : ''}${dosya(c)}</div><div class="sabit sira"><button class="btn krem" id="pas" ${kal > 0 ? '' : 'disabled'}>Geç<small>${kal > 0 ? kal + ' hakkın var' : 'yarın yine dene'}</small></button><button class="btn" id="ok" style="flex:1.6" ${kal > 0 ? '' : 'disabled'}>Numarasını kaydet</button></div>`, 'duz');
   bag('#g', () => gez(S.yer)); bag('#pas', () => { S.pas++; aday(true); });
@@ -466,7 +469,7 @@ const artiYaz = d => { if (!d) return; const e = document.createElement('div'); 
 async function date(r, mk, hd) {
   const c = ID[r.id], sv = birlikte(r), baska = !sv && sevgili(), M = MEKAN[mk], n = r.date + 1, sn = sahneKur(c, M[3], true), { de, sor, yuz } = sn;
   let puan = deger(r); const bas = puan, ozet = [], yeniYalan = [], konu = r.konu.length > KONU.length - 6 ? [] : [...r.konu]; let eskiYalan = [...r.yalan], icki = 0;
-  const hedef = sv ? (r.asama === 'ev' ? 95 : 75) : esik(c); $('.olcek u').style.left = hedef + '%'; const cub = () => { const i = $('.olcek i'); if (i && sn.canli()) i.style.width = `calc(${puan}% - 6px)`; }; cub();
+  const hedef = sv ? (r.asama === 'sevgili' ? 75 : 95) : esik(c); $('.olcek u').style.left = hedef + '%'; const cub = () => { const i = $('.olcek i'); if (i && sn.canli()) i.style.width = `calc(${puan}% - 6px)`; }; cub();
   $('#ay').addEventListener('click', () => ayarlar(true));
   const etki = (d, neden) => { if (!sn.canli()) return; d = Math.round(d); if (sv && d > 0) d = Math.ceil(d * .5); puan = sinir(puan + d, 0, 100); cub(); artiYaz(d); cal(d > 0 ? 'iyi' : d < 0 ? 'kotu' : 'tik'); if (d) ozet.push([d, neden]); yuz(d >= 3 ? 1 : d < 0 ? 2 : 0, d >= 3 ? 'zip' : d < 0 ? 'sars' : ''); };
   const cevap = async o => { // konuşma seçiminin sonucu
@@ -603,11 +606,251 @@ function hikayeler() {
   katman(`<h2 style="font-size:28px">Hikayeler</h2><p>${kolTop} sondan ${kolSay()} tanesini buldun. Bir çevreden biriyle görüşmeye başlayınca o çevrenin hikayesi açılır. Yeni oyunda farklı seçimler yap, başka sonlar çıksın.</p><ul class="liste">${HIKAYE.map((H, g) => { const k = KOL[g] || {}, h = S && S.hik[g], ac = h || Object.keys(k).length; return `<li class="hikkart"><b>${ac ? H.ad : 'Henüz açılmadı'}</b><small class="soluk">${GRUP[g].ad}${h && !h.bitti ? `, bölüm ${h.n + 1} sırada` : ''}</small><span>${H.son.map((s, i) => `<i class="${k[i] ? 'var' : ''}">${k[i] ? s : 'Bulunmadı'}</i>`).join('')}</span></li>`; }).join('')}</ul><button class="btn" data-kapat>Kapat</button>`);
 }
 
+// ---------- kasaba: evler, evli çiftler, binalar ----------
+// S.kas = { gun, ciftler:[{a,b,ev,mut,dost,gun,kasa,cocuk[],ben}], ev:{anahtar:{sv,renk}}, ac:[mahalle], bina:{}, kis:{id: karakter kaydı}, es:[{a,b,p,n,gun}], odul:[], say:{}, sv }
+const K_ = () => S.kas, bina = k => (S && S.kas && S.kas.bina[k]) || 0;
+const evliMi = id => S && S.kas ? S.kas.ciftler.find(c => c.a === id || c.b === id) : null;
+const mesgul = id => !!(evliMi(id) || (S && S.kas && S.kas.es.some(e => e.a === id || e.b === id)));
+const esiKim = (c, id) => c.a === id ? c.b : c.a, benimki = c => c.a === S.ben || c.b === S.ben;
+const adlar = c => `${ilk(ID[c.a])} ve ${ilk(ID[c.b])}`;
+const evi = c => c.ev ? K_().ev[c.ev] : null, evSahibi = k => K_().ciftler.find(c => c.ev === k);
+const mahNo = k => Math.floor(+k / 10), bosEvler = () => Object.keys(K_().ev).filter(k => !evSahibi(k));
+const saydir = k => { const s = K_().say; s[k] = (s[k] || 0) + 1; };
+// aktif oyuncunun evlilik bağı ile kasabadaki mutluluk aynı sayıdır
+function esitle() { if (!S || !S.kas) return; const r = S.rehber.find(x => x.asama === 'evli'), c = r && evliMi(S.ben); if (c && esiKim(c, S.ben) === r.id) c.mut = r.bag; }
+const mutEkle = (c, d) => { if (benimki(c)) { const r = rel(esiKim(c, S.ben)); if (r) { oyna(r, d); c.mut = r.bag; return; } } c.mut = sinir(Math.round(c.mut + d), 0, 100); };
+const dostEkle = (c, d) => { c.dost = sinir(c.dost + (d > 0 ? d + bina('sin') * 3 : d), 0, 100); };
+const hedefMut = c => Math.min(96, 44 + (evi(c) ? evi(c).sv : 0) * 8 + bina('kaf') * 5 + bina('lun') * 6 + (c.cocuk.length ? 5 : 0));
+function gelir(c) { const e = evi(c), g = EVGELIR[e ? e.sv : 0] * (e ? .85 + MAHALLE[mahNo(c.ev)].k * .15 : 1) * (.5 + c.mut / 100) + bina('res') * 4 + c.cocuk.length * (5 + bina('oku') * 8); return Math.round(g * (1 + bina('bel') * .15) * (c.dost >= 100 ? 1.2 : 1)); }
+const evliSure = c => K_().gun > c.gun ? `${K_().gun - c.gun} gündür evli` : 'Yeni evli';
+const nufus = () => K_().ciftler.reduce((a, c) => a + 2 + c.cocuk.length, 0);
+const kasPuan = () => K_().ciftler.reduce((a, c) => a + 5 + (evi(c) ? evi(c).sv : 0) + c.cocuk.length * 2, 0) + Object.values(K_().bina).reduce((a, b) => a + b * 3, 0);
+const kasSv = () => { const p = kasPuan(); let i = 0; while (KSV[i + 1] && p >= KSV[i + 1][0]) i++; return i; };
+const kasAd = () => KSV[Math.max(K_().sv, kasSv())][1];
+function seviyeBak() { const k = K_(), s = kasSv(); if (s <= k.sv) return ''; const od = (s - k.sv) * 250; k.sv = s; S.coin += od; return `Burası artık ${KSV[s][1].toLocaleLowerCase('tr')} oldu! ${od} coin ödül geldi.`; }
+
+// eski kayıttaki evliliği kasabaya taşır
+function kasGoc() {
+  if (!S) return; if (!S.kas) S.kas = yeniKas(); const K = S.kas; for (const [k, v] of Object.entries(yeniKas())) if (K[k] === undefined) K[k] = v;
+  const e = !K.ciftler.length && !evliMi(S.ben) && S.gecmis.find(x => /ömür için evet/.test(x.n)); if (!e || sevgili()) return;
+  S.gecmis = S.gecmis.filter(x => x !== e); const r = yeniRel(e.id, 90); Object.assign(r, { asama: 'evli', bag: 90, date: e.d, hafta: e.h, vakit: 0 }); ciftYap(S.ben, e.id, 1); K.ciftler[0].ev = bosEvler()[0] || null; kaydet();
+}
+function ciftYap(a, b, ben) { const c = { a, b, ev: null, mut: ben ? 90 : 70, dost: ben ? 20 : 10, gun: K_().gun, kasa: 0, cocuk: [], ben: ben || 0 }; K_().ciftler.push(c); return c; }
+function bosan(id) { const k = K_(), c = evliMi(id); if (c) k.ciftler = k.ciftler.filter(x => x !== c); }
+
+// ---------- karakter değiştirme: herkes aynı kasabada, coin ortak ----------
+function gec(id, sonra) {
+  const K = K_(), coin = S.coin; esitle(); if (id !== S.ben) {
+    const { kas, coin: _, ...ben } = S; K.kis[S.ben] = JSON.parse(JSON.stringify(ben)); const y = K.kis[id]; S = Object.assign(yeniDurum(id), y || {}); delete K.kis[id]; S.kas = K; S.coin = coin; S.yer = 'ev'; S.bekleyen = 0;
+    if (!y) { S.ofis = kar(KADRO.filter(x => x.id !== id)).slice(0, 2).map(x => x.id); } sokakDoldur();
+  }
+  const c = evliMi(id); K.es = K.es.filter(e => e.a !== id && e.b !== id);
+  for (const r of [...S.rehber]) { const d = evliMi(r.id); if ((c && r.id !== esiKim(c, id)) || (d && d !== c)) { if (r.asama === 'evli') r.asama = 'ev'; kapat(r.id, d ? `${ilk(ID[esiKim(d, r.id)])} ile evlendi` : 'Sen evlenince bitti', 'notr'); } else if (!c && r.asama === 'evli') { r.asama = 'ev'; kapat(r.id, 'Boşandınız', 'notr'); } }
+  if (c && !rel(esiKim(c, id))) { const r = yeniRel(esiKim(c, id), 90); Object.assign(r, { asama: 'evli', bag: Math.max(c.mut, 30) }); } if (c) { const r = rel(esiKim(c, id)); r.asama = 'evli'; r.bag = Math.max(c.mut, 20); }
+  giyin(); kaydet(); cal('buyuk'); if (sonra) return sonra(); gez('ev', null, c ? `Artık ${ilk(ID[id])} sensin. ${ilk(ID[esiKim(c, id)])} evde seni bekliyordu.` : `Artık ${ilk(ID[id])} sensin. Kasaba bıraktığın gibi, kasadaki ${S.coin} coin de duruyor.`);
+}
+function yeniKarakter(menuden) {
+  secenek('Yeni karakter', 'Aynı kasabada bambaşka biri ol. Evlenenler evli kalır, coinler ve binalar ortaktır. Eski karakterine istediğin an dönersin.', [['Karakter seç', cinsiyet], ['Karakterlerime dön', karakterler, 'sari', '', !Object.keys(K_().kis).length], ...(menuden ? [['Her şeyi silip baştan başla', () => onay('Kasaba silinsin mi?', 'Bütün çiftler, evler, binalar ve coinler kalıcı olarak gider. Bulduğun hikaye sonları kalır.', 'Hepsini sil', () => { S = null; kaydet(); cinsiyet(); }), 'krem']] : []), ['Vazgeç', null, 'krem']]);
+}
+function karakterler() {
+  const k = K_(), l = [S.ben, ...Object.keys(k.kis)]; const d = katman(`<h2 style="font-size:26px">Karakterlerin</h2>${l.map(i => { const c = evliMi(i), g = i === S.ben ? S : k.kis[i], sv = i === S.ben ? sevgili() : g.rehber.find(birlikte); return `<button class="sec" data-k="${i}" style="background:#fff" ${i === S.ben ? 'aria-pressed="true"' : ''}>${minik(ID[i])}<span><b>${ID[i].ad}</b><small>${c ? `${ilk(ID[esiKim(c, i)])} ile evli` : sv ? `${ilk(ID[sv.id])} ile birlikte` : 'Bekar'}, ${g.gun}. gün${i === S.ben ? '. Şu an sensin' : ''}</small></span></button>`; }).join('')}<button class="btn sari" id="yk">Yeni karakter</button><button class="btn krem" data-kapat>Kapat</button>`);
+  bag('[data-k]', b => { d.remove(); if (b.dataset.k !== S.ben) gec(b.dataset.k); }, d); bag('#yk', () => { d.remove(); cinsiyet(); }, d);
+}
+
+// ---------- düğün ----------
+function son(r) {
+  const c = ID[r.id], ben = ID[S.ben], es = r.id; cal('buyuk'); r.asama = 'evli'; r.bag = Math.max(r.bag, 95); r.evGun = S.gun; r.ara = 0; for (const x of [...S.rehber]) if (x !== r) kapat(x.id, 'Başkasıyla evlendin', 'notr'); S.bekle = []; S.yakalan = null;
+  const cf = ciftYap(S.ben, es, 1), taki = bina('dug') * 200; S.coin += taki; cf.mut = r.bag; const sv = seviyeBak(); kaydet(); dugun(cf, `${ilk(ben)} ve ${ilk(c)}. ${S.gun} gün, ${r.date} buluşma, bir evet.`, taki, sv);
+}
+function dugun(cf, alt, taki, sv) {
+  const a = ID[cf.a], b = ID[cf.b], dv = [...K_().ciftler.filter(x => x !== cf).slice(-3).flatMap(x => [x.a, x.b]), ...kar(GRUBU[b.id].u)].filter((x, i, l) => x !== a.id && x !== b.id && l.indexOf(x) === i).slice(0, 6);
+  ekran(`<div class="bg los" style="background-image:url(img/bg5.webp)"></div><div class="cift">${kisi(a, 1)}${kisi(b, 1)}</div><div class="logo"><h1 style="font-size:52px">Evlendiler</h1><p>${alt}</p><div class="davetli">${dv.map(i => minik(ID[i])).join('')}</div><p>${taki ? `Düğün salonunda ${taki} coin takı toplandı. ` : ''}${sv || `Kasabada ${K_().ciftler.length}. evli çift`}</p></div><div class="bos"></div><div class="menualt"><button class="btn" id="yn">Yuvalarını seç</button></div>`);
+  bag('#yn', () => evSec(cf));
+}
+function evSec(cf) {
+  const bos = bosEvler(), k = K_(), kart = x => { const e = k.ev[x], m = mahNo(x); return `<button class="sec" data-e="${x}" style="background:#fff"><i style="background:none"><img src="img/ev${e.sv}${e.renk}.webp" alt=""></i><span><b>${RENKAD[e.renk]} ${EVAD[e.sv].toLocaleLowerCase('tr')}</b><small>${MAHALLE[m].ad}</small></span></button>`; };
+  const ars = k.ac.filter(m => m && bosArsa(m).length); const d = ekran(`<div class="ust"><h2 style="font-size:25px">${adlar(cf)} nerede yaşasın?</h2></div><div class="kaydir" style="flex:1;padding:0 14px 24px;display:grid;gap:10px;align-content:start">${bos.map(kart).join('')}${ars.map(m => `<button class="sec" data-ar="${m}" ${S.coin < arsaFiyat(m) ? 'disabled' : ''}><span><b>${MAHALLE[m].ad}: yeni ev yaptır</b><small>${bosArsa(m).length} boş arsa var</small></span><span class="fiyat">${COIN} ${arsaFiyat(m)}</span></button>`).join('')}<button class="sec" id="kira"><span><b>Şimdilik kirada otursunlar</b><small>Sonra kasabadan ev verebilirsin</small></span></button></div>`, 'duz');
+  const yer = x => { cf.ev = x; kaydet(); cal('buyuk'); gez('m' + (x ? mahNo(x) : 1), null, x ? `${adlar(cf)} yeni evlerine taşındı. Bacadan duman çıkıyor.` : `${adlar(cf)} şimdilik kirada.`); if (benimki(cf)) secenek('Sırada ne var?', 'Oyun burada bitmiyor. Evli hayatın sürüyor, kasaba da büyüyor.', [['Evli hayata devam et', null], ['Yeni karakterle başla', cinsiyet, 'sari', 'Aynı kasabada, sıfırdan bir aşk']]); };
+  bag('[data-e]', b => yer(b.dataset.e), d); bag('[data-ar]', b => { const m = +b.dataset.ar, x = bosArsa(m)[0]; S.coin -= arsaFiyat(m); k.ev[x] = { sv: 1, renk: rnd(4) }; yer(x); }, d); bag('#kira', () => yer(null), d);
+}
+
+// ---------- kasaba haritaları ----------
+const arsaFiyat = m => Math.round(EVFIYAT[1] * MAHALLE[m].k / 10) * 10;
+const bosArsa = m => [...Array(10).keys()].map(p => String(m * 10 + p)).filter(x => !K_().ev[x]);
+const yeriNe = (m, p) => { const M = MAHALLE[m], s = p >> 1; return [M.l[s][p & 1], M.y[s]]; };
+MAHALLE.forEach((M, m) => {
+  const h = HARITA['m' + m] = { ad: M.ad, img: M.img, boy: 8.2, giris: [50, 88], yol: [[44, 3, 56, 97]], engel: m ? [] : [[50, 50, 6.2, 4]], npcf: id => ciftKart(evliMi(id)) };
+  if (!m) h.yol = [[45, 3, 55, 97], [41, 44, 59, 56]];
+  h.kur = () => {
+    const k = K_(); h.nokta = []; h.ek = '';
+    for (let p = 0; p < 10; p++) {
+      const x = String(m * 10 + p), [X, Y] = yeriNe(m, p), sol = p % 2 === 0, hx = sol ? 45.5 : 54.5, hy = Y - 5;
+      if (!m) { const b = BINASIRA[p], B = BINA[b], sv = bina(b); if (sv) h.ek += `<img class="yapi" src="img/b_${b}.webp" alt="${B[0]}" style="left:${X}%;top:${Y}%;width:27%;z-index:${Math.round(Y * 10)}">`; h.nokta.push([sv ? `${B[0]}${sv > 1 ? ` ${sv}` : ''}` : `<i>${B[0]}</i>`, X, Y - (sv ? 0 : 5), hx, hy, () => binaKart(b), 'mini' + (sv ? '' : ' bos')]); continue; }
+      const e = k.ev[x], c = e && evSahibi(x); if (e) h.ek += `<img class="yapi ${c ? '' : 'issiz'}" src="img/ev${e.sv}${e.renk}.webp" alt="${EVAD[e.sv]}" style="left:${X}%;top:${Y}%;width:${[0, 21, 24, 26, 28][e.sv]}%;z-index:${Math.round(Y * 10)}">`;
+      if (c && c.kasa >= 1) h.ek += `<button class="para" data-para="${x}" style="left:${X}%;top:${Y - 13}%" aria-label="${adlar(c)}, ${Math.floor(c.kasa)} coin topla">${COIN}${Math.floor(c.kasa)}</button>`;
+      h.nokta.push([c ? adlar(c) : e ? 'Boş ev' : '<i>Arsa</i>', X, Y - (e ? 0 : 5), hx, hy, () => c ? ciftKart(c) : e ? bosEvKart(x) : arsaKart(x), 'mini' + (c ? benimki(c) ? ' benim' : '' : ' bos')]);
+    }
+    h.nokta.push(['Mahalleye dön', 50, 96.5, 50, 93, () => gez('sokak', [51, 8]), 'mini']);
+    const gorunen = kar(m ? k.ciftler.filter(c => c.ev && mahNo(c.ev) === m && !benimki(c)) : k.ciftler.filter(c => !benimki(c))).slice(0, 2); h.npc = gorunen.flatMap((c, i) => { const y = [37, 72][i] + rnd(3); return [[ID[c.a], 47, y, adlar(c)], [ID[c.b], 53.5, y + .6, '']]; });
+    h.alt = `<div class="kasalt"><div class="cipler">${MAHALLE.map((x, i) => `<button data-mh="${i}" aria-pressed="${i === m}">${k.ac.includes(i) ? x.ad : `${x.ad} <small>kilitli</small>`}</button>`).join('')}</div><div class="sira"><button class="btn kck" id="kpan">Yönet: ${kasAd()}</button><button class="btn kck sari" id="kcif">Çiftler</button><button class="btn kck krem" id="kkar">Karakterler</button></div></div>`;
+  };
+  h.bag = H => {
+    const ak = $('.kasalt [aria-pressed=true]'); ak.parentNode.scrollLeft = ak.offsetLeft - 120;
+    bag('[data-para]', b => { const c = evSahibi(b.dataset.para), n = Math.floor(c.kasa); if (n < 1) return; c.kasa = 0; S.coin += n; cal('coin'); kaydet(); b.remove(); const s = $('.ust .hap:not(.gunhap)'); if (s) s.innerHTML = COIN + S.coin; }, H);
+    bag('[data-mh]', b => mahalleGit(+b.dataset.mh)); bag('#kpan', () => panel()); bag('#kcif', defter); bag('#kkar', karakterler);
+  };
+});
+function mahalleGit(i) {
+  const k = K_(), M = MAHALLE[i]; if (k.ac.includes(i)) return gez('m' + i);
+  const ok = k.sv >= M.sv, d = secenek(M.ad, ok ? `10 yeni arsa. Buradaki evler daha çok kira getirir. Yol, su, elektrik: ${M.fiyat} coin. Sende ${S.coin} var.` : `Bu mahalle, burası ${KSV[M.sv][1].toLocaleLowerCase('tr')} olunca açılır. Evlendir, ev büyüt, bina yap.`, ok ? [['Mahalleyi aç', () => { S.coin -= M.fiyat; k.ac.push(i); kaydet(); cal('buyuk'); gez('m' + i, null, `${M.ad} açıldı. İlk taşınan kim olacak?`); }, '', `${M.fiyat} coin`, S.coin < M.fiyat], ['Sonra', null, 'krem']] : [['Tamam']]); return d;
+}
+const yenile = not => gez(S.yer, null, not);
+function arsaKart(x) { const m = mahNo(x), f = arsaFiyat(m); secenek('Boş arsa', `Buraya bir kulübe yaptır, evlenecek çift hazır yuvaya girsin. Sende ${S.coin} coin var.`, [['Ev yap', () => { S.coin -= f; K_().ev[x] = { sv: 1, renk: rnd(4) }; kaydet(); cal('buyuk'); const kr = K_().ciftler.find(c => !c.ev); yenile(kr ? `Ev hazır. ${adlar(kr)} hâlâ kirada, eve dokunup verebilirsin.` : 'Ev hazır, ışıkları sönük. Sahiplerini bekliyor.'); }, '', `${f} coin`, S.coin < f], ['Vazgeç', null, 'krem']]); }
+function bosEvKart(x) { const e = K_().ev[x], kr = K_().ciftler.filter(c => !c.ev || (benimki(c) && c.ev !== x)); secenek(`Boş ${EVAD[e.sv].toLocaleLowerCase('tr')}`, kr.length ? 'Kim taşınsın?' : 'Işıkları sönük, bahçesi sessiz. Bir çift evlenince buraya taşınabilir.', [...kr.slice(0, 4).map(c => [adlar(c), () => { c.ev = x; kaydet(); cal('buyuk'); yenile(`${adlar(c)} taşındı.`); }, 'sari']), ...buyutSec(x), ['Kapat', null, 'krem']]); }
+const buyutSec = x => { const e = K_().ev[x], f = EVFIYAT[e.sv + 1]; return [...(f ? [[`${EVAD[e.sv + 1]} yap`, () => { S.coin -= f; e.sv++; const c = evSahibi(x); if (c) { mutEkle(c, 8); dostEkle(c, 5); } const s = seviyeBak(); kaydet(); cal('buyuk'); yenile(s || (c ? `${adlar(c)} yeni evlerine inanamıyor. Kira geliri arttı.` : 'Ev büyüdü.')); }, '', `${f} coin`, S.coin < f]] : []), ['Boyasını değiştir', () => { S.coin -= 40; e.renk = (e.renk + 1) % 4; kaydet(); yenile(`Çatı artık ${RENKAD[e.renk].toLocaleLowerCase('tr')}.`); }, 'krem', '40 coin', S.coin < 40]]; };
+function binaKart(b) {
+  const B = BINA[b], sv = bina(b), k = K_(), f = Math.round(B[1] * [1, 2, 3.5][sv]), ac = k.ciftler.length >= B[2];
+  secenek(`${B[0]}${sv ? `, ${sv}. seviye` : ''}`, `${B[3]}${sv && sv < 3 ? ` Sonraki seviye: ${B[4].toLocaleLowerCase('tr')}.` : ''}${!sv && !ac ? ` ${B[2]} evli çift olunca yapılabilir.` : ''}`, [
+    ...(sv && b === 'cop' ? [['Bekarları tanıştır', copcatan, 'sari']] : []), ...(sv < 3 ? [[sv ? 'Büyüt' : 'İnşa et', () => { S.coin -= f; k.bina[b] = sv + 1; const s = seviyeBak(); kaydet(); cal('buyuk'); yenile(s || (sv ? `${B[0]} büyüdü.` : `${B[0]} açıldı. Kurdeleyi sen kestin.`)); }, '', `${f} coin`, S.coin < f || !ac]] : []), ['Kapat', null, 'krem']]);
+}
+
+// ---------- paneller ----------
+const cubuk = (y, r = 'var(--ates)') => `<span class="cizgi" style="display:block"><i style="width:${sinir(y, 0, 100)}%;background:${r}"></i></span>`;
+function panel(kay = 0) {
+  const k = K_(), p = kasPuan(), i = kasSv(), n = KSV[i + 1], g = k.ciftler.reduce((a, c) => a + gelir(c), 0), hd = HEDEF.map((h, j) => [j, h, h[2](k)]).filter(x => !k.odul.includes(x[0])).sort((a, b) => (b[2][0] >= b[2][1]) - (a[2][0] >= a[2][1])).slice(0, 5), top = k.ciftler.reduce((a, c) => a + Math.floor(c.kasa), 0);
+  const d = katman(`<h2 style="font-size:28px">${kasAd()}</h2><p>${k.gun}. gün. ${nufus()} nüfus, ${k.ciftler.length} evli çift, ${bosEvler().length} boş ev. Günde yaklaşık <b>${g} coin</b> gelir.</p>${n ? `<div><b>${n[1]} olmaya ${n[0] - p} puan</b>${cubuk((p - KSV[i][0]) / (n[0] - KSV[i][0]) * 100, 'var(--iyi)')}<small class="soluk">Düğün, ev, çocuk ve bina puan getirir.</small></div>` : ''}${top ? `<button class="btn sari" id="topla">Bütün kiraları topla<small>${top} coin</small></button>` : ''}<h3 style="font-size:22px">Hedefler</h3>${hd.map(([j, h, [v, t]]) => `<div class="tkart"><div class="sira" style="align-items:center"><span style="flex:2"><b>${h[0]}</b>${cubuk(v / t * 100, 'var(--sari)')}</span>${v >= t ? `<button class="btn kck" data-od="${j}">Al: ${h[1]}</button>` : `<span class="fiyat" style="flex:none">${COIN} ${h[1]}</span>`}</div></div>`).join('') || '<p>Bütün hedefleri tamamladın.</p>'}<button class="btn krem" data-kapat>Kapat</button>`);
+  const kr = $('.kart', d); kr.scrollTop = kay; bag('[data-od]', b => { const j = +b.dataset.od; if (k.odul.includes(j)) return; k.odul.push(j); S.coin += HEDEF[j][1]; cal('coin'); kaydet(); const t = kr.scrollTop; d.remove(); yenile(); panel(t); }, d);
+  bag('#topla', () => { let n = 0; for (const c of k.ciftler) { n += Math.floor(c.kasa); c.kasa = 0; } S.coin += n; cal('coin'); d.remove(); kaydet(); yenile(`${n} coin kira toplandı.`); }, d);
+}
+const ikili = c => `<span class="ikili">${minik(ID[c.a])}${minik(ID[c.b])}</span>`;
+function defter() {
+  const k = K_(); const d = katman(`<h2 style="font-size:28px">Nikah defteri</h2>${k.ciftler.length ? k.ciftler.map((c, i) => `<button class="sec" data-c="${i}" style="background:#fff">${ikili(c)}<span style="flex:1"><b>${adlar(c)}</b><small>${c.ben ? 'Senin hikayen' : 'Sen tanıştırdın'}. ${evliSure(c)}${c.cocuk.length ? `, ${c.cocuk.length} çocuk` : ''}</small>${cubuk(c.mut, c.mut < 35 ? 'var(--kotu)' : 'var(--iyi)')}</span></button>`).join('') : '<p>Defter boş. İlk düğün senin olabilir: birini etkile, sevgili ol, birlikte yaşa, evlen.</p>'}${k.es.length ? `<p><b>Tanışma sürecinde:</b> ${k.es.map(adlar).join(', ')}</p>` : ''}<button class="btn" data-kapat>Kapat</button>`);
+  bag('[data-c]', b => { d.remove(); ciftKart(k.ciftler[+b.dataset.c]); }, d);
+}
+function ciftKart(c) {
+  if (!c) return; const k = K_(), e = evi(c), bn = benimki(c), es = S.rehber.filter(r => r.id !== c.a && r.id !== c.b && (r.date > 0 || birlikte(r))), bugun = S.misGun === S.gun, dp = c.dost >= 100 ? 'Aile dostu' : c.dost >= 60 ? 'Yakın dost' : c.dost >= 30 ? 'Dost' : 'Tanıdık', f = e && EVFIYAT[e.sv + 1], oyn = [c.a, c.b].filter(x => x !== S.ben);
+  const alt = bugun ? 'Bugünlük ziyaret bitti, yarın yine' : '';
+  const d = katman(`<div class="sira" style="align-items:center">${ikili(c)}<span style="flex:1.4"><h2 style="font-size:24px">${adlar(c)}</h2><small class="soluk" style="font-weight:700">${e ? `${MAHALLE[mahNo(c.ev)].ad}, ${EVAD[e.sv].toLocaleLowerCase('tr')}` : 'Kirada oturuyorlar'}. ${evliSure(c)}. Günde ${gelir(c)} coin</small></span></div>
+  <div><b>Mutluluk ${c.mut}</b>${cubuk(c.mut, c.mut < 35 ? 'var(--kotu)' : 'var(--iyi)')}</div>${bn ? '' : `<div><b>${dp}, ${c.dost}</b>${cubuk(c.dost, 'var(--sari)')}</div>`}${c.cocuk.length ? `<p><b>Çocuklar:</b> ${c.cocuk.join(', ')}</p>` : ''}
+  ${bn ? `<button class="btn" id="gir">Eve gir</button>` : `<button class="btn" id="mis" ${bugun ? 'disabled' : ''}>Misafirliğe git${alt ? `<small>${alt}</small>` : ''}</button><button class="btn sari" id="agr" ${bugun || S.coin < 30 ? 'disabled' : ''}>Yemeğe çağır<small>30 coin malzeme</small></button>${es.length ? `<button class="btn sari" id="cd" ${S.dateGun === S.gun ? 'disabled' : ''}>Çift buluşması<small>${S.dateGun === S.gun ? 'Bugün zaten buluştun' : `${es.map(r => ilk(ID[r.id])).slice(0, 2).join(' ya da ')} ile, dört kişi`}</small></button>` : ''}`}
+  ${f ? `<button class="btn krem" id="buy" ${S.coin < f ? 'disabled' : ''}>Evi büyüt: ${EVAD[e.sv + 1]}<small>${f} coin, daha çok kira</small></button>` : ''}${!e ? `<button class="btn krem" id="evv">Ev ver</button>` : ''}<div class="sira">${oyn.map(i => `<button class="btn kck krem" data-ol="${i}">${ilk(ID[i])} ol</button>`).join('')}</div><button class="btn krem" data-kapat>Kapat</button>`);
+  const f2 = (q, g) => bag(q, b => { d.remove(); g(b); }, d), yorul = g => () => S.enerji < 20 ? yorgun() : g();
+  f2('#gir', () => gez('ev')); f2('#mis', yorul(() => hediyeSec(c, h => misafir(c, h)))); f2('#agr', yorul(() => agirla(c))); f2('#cd', yorul(() => es.length === 1 ? ciftYer(c, es[0]) : secenek('Yanında kim olsun?', '', [...es.map(r => [ID[r.id].ad, () => ciftYer(c, r), 'sari']), ['Vazgeç', null, 'krem']])));
+  f2('#buy', () => { S.yer = S.yer[0] === 'm' ? S.yer : 'm' + mahNo(c.ev); buyutSec(c.ev)[0][1](); }); f2('#evv', () => evSec(c)); f2('[data-ol]', b => secenek(`${ID[b.dataset.ol].ad} ol`, `${ilk(ID[S.ben])} kasabada kalır, istediğin an geri dönersin.`, [['Geç', () => gec(b.dataset.ol)], ['Vazgeç', null, 'krem']]));
+}
+function hediyeSec(c, f) {
+  const d = katman(`<h2 style="font-size:26px">Eli boş gidilmez</h2><p>${adlar(c)} için bir şey götür. Coin: <b>${S.coin}</b></p><div class="hediyeler">${Object.entries(HEDIYE).sort((a, b) => (S.canta[b[0]] || 0) - (S.canta[a[0]] || 0) || a[1][1] - b[1][1]).slice(0, 9).map(([k, v]) => { const cn = S.canta[k] > 0; return `<button class="sec" style="background:#fff" data-h="${k}" ${!cn && v[1] > S.coin ? 'disabled' : ''}><i>${HI[k]}</i><b>${v[0]}</b><span class="fiyat">${cn ? 'Çantanda' : `${COIN} ${v[1]}`}</span></button>`; }).join('')}</div><button class="btn krem" id="bos">Eli boş git</button>`);
+  bag('[data-h]', b => { d.remove(); const k = b.dataset.h; if (!(S.canta[k] > 0)) S.coin -= HEDIYE[k][1]; else S.canta[k]--; f(k); }, d); bag('#bos', () => { d.remove(); f(null); }, d);
+}
+
+// ---------- misafirlik, yemek, çift buluşması ----------
+const yaz2 = (t, c, s) => t.replaceAll('{a}', ilk(ID[c.a])).replaceAll('{b}', ilk(ID[c.b])).replaceAll('{s}', s ? ilk(ID[s]) : '').replaceAll('{ben}', ilk(ID[S.ben]));
+const pk = (c, t) => c.sev.includes(t) ? 5 : c.gic.includes(t) ? -4 : 2;
+function kaciriciSor(liste, ad) { S.sozler = S.sozler || {}; let l = S.sozler[ad] || []; if (l.length >= liste.length) l = []; const i = sec(liste.map((_, j) => j).filter(j => !l.includes(j))); l.push(i); S.sozler[ad] = l; return liste[i]; }
+function ciftSahne(c, bg, ilkKim, ek = []) {
+  const sn = sahneKur(ID[ilkKim || c.a], bg, false); let su = ilkKim || c.a; $('#ay').addEventListener('click', () => ayarlar(true)); const ms = document.createElement('div'); ms.className = 'masa'; const l = [...new Set([c.a, c.b, ilkKim, ...ek].filter(Boolean))]; ms.innerHTML = l.map(i => minik(ID[i])).join(''); $('.ust .bos').replaceWith(ms); const isa = () => [...ms.children].forEach((e, i) => e.classList.toggle('var', l[i] === su)); isa();
+  sn.don = id => { if (su !== id && sn.canli()) { su = id; sn.degis(ID[id]); isa(); } }; sn.kim = (id, t, y) => { sn.don(id); return sn.de(1, t, y); };
+  sn.sohbet = async (X, s) => { const id = X[0] === 's' ? s : c[X[0]]; sn.don(id); const o = await sn.sor(yaz2(X[1], c, s), kar(X.slice(2)).map(x => [yaz2(x[0], c, s), x[1]])), d = pk(ID[id], o[1]); await sn.de('ben', o[0]); if (!sn.canli()) return 0; artiYaz(d); cal(d > 0 ? 'iyi' : 'kotu'); await sn.de(1, sec(TEPKI[o[1]][d > 3 ? 'i' : d < 0 ? 'k' : 'n']), d > 3 ? 1 : d < 0 ? 2 : 0); return d; };
+  // dosyayı ne kadar okudun: üç şıklı soru
+  sn.bil = async (soran, hedef) => { const H = ID[hedef], [al, sr] = sec([['yemek', 'en sevdiği yemek ne'], ['muzik', 'hangi müziği dinler'], ['hobi', 'boş zamanında ne yapar'], ['sinir', 'en çok neye sinir olur']]); const yan = kar([...new Set(KADRO.map(x => x[al]))].filter(x => x !== H[al])).slice(0, 2); sn.don(soran); const o = await sn.sor(`Söyle bakalım: ${ilk(H)} ${sr}?`, kar([H[al], ...yan]).map(x => [x[0].toLocaleUpperCase('tr') + x.slice(1), '', x === H[al], 0, 'Tahminin'])); const ok = o[2]; if (!sn.canli()) return ok; artiYaz(ok ? 6 : -2); cal(ok ? 'iyi' : 'kotu'); await sn.de(1, ok ? 'Doğru! Gerçekten dikkat ediyorsun.' : `Yanlış. Doğrusu: ${H[al]}.`, ok ? 1 : 2); return ok; };
+  sn.oyun = async (metin, hz) => { await sn.de(null, metin); if (!sn.canli()) return .4; sn.sh.innerHTML = '<div class="kart" id="ib" style="display:grid;gap:14px"></div>'; return ibre($('#ib'), hz); };
+  return sn;
+}
+function dostlukOdul(c, once) {
+  const g = x => once < x && c.dost >= x; if (g(100)) { S.coin += 200; return ' Artık aile dostusunuz: 200 coin ve bu evden yüzde 20 fazla kira.'; }
+  if (g(60)) { const u = KADRO.filter(x => uyar(ID[S.ben], x) && !rel(x.id) && !eskisi(x.id)); if (!sevgili() && S.rehber.length < 4 && u.length) { const y = sec(u.filter(x => arkadas(x.id, c.a) || arkadas(x.id, c.b)).concat(u.length ? [sec(u)] : [])); yeniRel(y.id, 28); S.bilgi[y.id] = 1; return ` Yakın dost oldunuz, seni bekar bir arkadaşlarıyla tanıştırdılar: ${y.ad} rehberinde, kıvılcım 28.`; } S.coin += 100; return ' Yakın dost oldunuz. 100 coin borcunu sildiler.'; }
+  if (g(30)) { for (const i of [...GRUBU[c.a].u, ...GRUBU[c.b].u]) S.bilgi[i] = 1; return ' Dost oldunuz. Çevrelerindeki herkesin sevdiği yerleri öğrendin.'; } return '';
+}
+function ziyaretBitti(c, sn, d, bas, s) { if (!sn.canli()) return; const once = c.dost; mutEkle(c, Math.round(d * .5)); dostEkle(c, sinir(Math.round(d), -10, 22)); const od = dostlukOdul(c, once), k = s && rel(s); if (k) { oyna(k, 3); k.ara = 0; } S.misGun = S.gun; S.saat = Math.max(S.saat, 1); yor(15); kaydet(); yenile(`${bas} Dostluk ${c.dost}, mutlulukları ${c.mut}.${od}`); }
+const evIci = c => [7, 6, 20, 21, 22][evi(c) ? evi(c).sv : 0];
+async function misafir(c, h) {
+  const es = sevgili(), s = es && es.id !== c.a && es.id !== c.b ? es.id : null, sn = ciftSahne(c, evIci(c), 0, [s]), a = ID[c.a], b = ID[c.b]; let d = 0; S.misGun = S.gun; saydir('mis'); kaydet();
+  await sn.de(null, `${adlar(c)} kapıyı birlikte açtı.${s ? ` ${ilk(ID[s])} da yanında.` : ''}${c.cocuk.length ? ` İçeriden ${c.cocuk[0]} bağırıyor.` : ''}`, 1);
+  await sn.kim(c.a, c.dost >= 60 ? 'Anahtarın var artık, zili niye çalıyorsun?' : c.mut < 35 ? 'Hoş geldin. Ev biraz gergin, kusura bakma.' : 'Hoş geldin! Ayakkabını çıkar, terlik solda.', c.mut < 35 ? 2 : 1);
+  if (h) { const g = [a, b].find(x => x.hs.includes(h)), k = [a, b].find(x => x.hk.includes(h)); d += g ? 8 : k ? -3 : 3; await sn.kim((g || k || b).id, g ? `${HEDIYE[h][0]}! Nereden bildin?` : k ? `${HEDIYE[h][0]}. Şey, düşünmen yeter.` : `${HEDIYE[h][0]}, ne zahmet ettin.`, g ? 1 : k ? 2 : 0); if (!sn.canli()) return; artiYaz(g ? 8 : k ? -3 : 3); }
+  const eski = [c.a, c.b].find(x => eskisi(x) && eskisi(x).d > 0); if (eski) { await sn.kim(eski, 'Bir zamanlar biz de seninle böyle bir masada oturmuştuk. Garip, değil mi?', 0); const o = await sn.sor('Şimdi buradayız işte.', [['Mutlu olduğunu görmek güzel. Gerçekten.', 'N', 6], ['Geç kaldım galiba.', 'F', -6], ['O masada tatlıyı sen ödetmiştin bana.', 'K', 3]]); d += o[2]; if (!sn.canli()) return; artiYaz(o[2]); }
+  d += await sn.sohbet(kaciriciSor(SOHBET, 'm')); if (!sn.canli()) return; if (Math.random() < .5) d += await sn.bil(c.a, c.b) ? 6 : -2; else { const p = await sn.oyun('Tavla tahtası açıldı. Zarı tam yeşilde bırak.', 80); d += p === 1 ? 7 : p > .5 ? 4 : 1; if (!sn.canli()) return; await sn.kim(c.b, p === 1 ? 'Düşeş mi? Bu zar hileli.' : p > .5 ? 'İyi oynuyorsun. Rövanş isterim.' : 'Kahveler senden o zaman.', p === 1 ? 2 : 1); }
+  if (sn.canli()) d += await sn.sohbet(kaciriciSor(SOHBET, 'm')); ziyaretBitti(c, sn, d, d > 8 ? 'Kapıda yarım saat daha konuştunuz.' : 'Güzel bir ziyaretti.', s);
+}
+async function agirla(c) {
+  const es = sevgili(), s = es && es.id !== c.a && es.id !== c.b ? es.id : null, a = ID[c.a], b = ID[c.b]; S.coin -= 30; S.misGun = S.gun; saydir('agir'); kaydet(); const sn = ciftSahne(c, evBg(), 0, [s]); let d = 0;
+  await sn.de(null, `Akşam ${adlar(c)} sana geliyor. Mutfaktasın.`); const yan = sec(KADRO.filter(x => x !== a && x !== b && x.yemek !== a.yemek && x.yemek !== b.yemek)).yemek, bu = x => x[0].toLocaleUpperCase('tr') + x.slice(1);
+  const o = await sn.sor('Ne pişiriyorsun?', kar([[bu(a.yemek), '', c.a, 0, 'Menü'], [bu(b.yemek), '', c.b, 0, 'Menü'], [bu(yan), '', 0, 0, 'Menü']]), 0), p = await sn.oyun('Ocak yanıyor. Tam kıvamında durdur.', 70); if (!sn.canli()) return;
+  const t = (o[2] ? 5 : 0) + (p === 1 ? 7 : p > .5 ? 4 : -3); d += t; artiYaz(t); await sn.kim(o[2] || c.a, p < .5 ? 'Dumanı görünce yangın sandık. Ama tadı fena değil.' : o[2] ? 'Bu benim en sevdiğim yemek! Hatırlamışsın.' : 'Eline sağlık, tabağı sıyırdım.', p < .5 ? 0 : 1);
+  if (sn.canli()) d += await sn.sohbet(kaciriciSor(SOHBET, 'm')); if (sn.canli() && s) d += await sn.bil(c.b, s) ? 6 : -2; else if (sn.canli()) d += await sn.sohbet(kaciriciSor(SOHBET, 'm')); if (sn.canli()) await sn.kim(c.b, 'Bir dahaki sefere bizde. İtiraz yok.', 1); ziyaretBitti(c, sn, d, 'Bulaşıklar sabaha kaldı, keyfin yerinde.', s);
+}
+function ciftYer(c, r) {
+  const l = kar(Object.entries(MEKAN)).sort((x, y) => { const p = k => [c.a, c.b, r.id].filter(i => ID[i].mk.includes(k)).length; return p(y[0]) - p(x[0]) || x[1][1] - y[1][1]; }).slice(0, 5); if (!l.some(x => x[1][1] <= S.coin)) l.push(['pk', MEKAN.pk]);
+  const d = katman(`<h2 style="font-size:26px">Dört kişilik akşam</h2><p>Sen, ${ilk(ID[r.id])}, ${adlar(c)}. Coin: <b>${S.coin}</b></p>${l.map(([k, v]) => { const sv = [c.a, c.b, r.id].filter(i => ID[i].mk.includes(k) && (S.bilgi[i] || i === r.id)).map(i => ilk(ID[i])); return `<button class="sec" data-m="${k}" ${v[1] > S.coin ? 'disabled' : ''}><i style="background-image:url(img/bg${v[3]}.webp)"></i><span><b>${v[0]}</b><small>${sv.length ? `<span class="arti">${sv.join(', ')} bayılır</span>` : v[4]}</small></span><span class="fiyat">${COIN} ${v[1]}</span></button>`; }).join('')}<button class="btn krem" data-kapat>Vazgeç</button>`);
+  bag('[data-m]', b => { d.remove(); S.coin -= MEKAN[b.dataset.m][1]; ciftDate(c, r, b.dataset.m); }, d);
+}
+async function ciftDate(c, r, mk) {
+  const s = r.id, P = ID[s], sn = ciftSahne(c, MEKAN[mk][3], s); let d = 0, e = 0; S.dateGun = S.gun; r.date++; r.ara = 0; saydir('cd'); kaydet(); // d: çiftle dostluk, e: yanındakiyle aran
+  const sevdi = [c.a, c.b, s].filter(i => ID[i].mk.includes(mk)); d += sevdi.length * 2; if (P.mk.includes(mk)) e += 3;
+  await sn.de(null, `${MEKAN[mk][0]}. Dört sandalye, tek masa. ${sevdi.length ? `${ilk(ID[sevdi[0]])} burayı çok seviyor.` : ''}`, 0); await sn.kim(c.a, birlikte(r) ? 'Sonunda bizim gibi bir çift! Oturun, oturun.' : `${ilk(P)}, demek meşhur kişi sensin.`, 1);
+  const tur3 = kar(['a', 'b', 's']).slice(0, 2); for (const kim of [...tur3, 's']) { const X = CIFTSOZ.filter(x => x[0] === kim); const y = await sn.sohbet(kaciriciSor(X, 'c' + kim), s); if (!sn.canli()) return; if (kim === 's') e += y; else { d += y; e += y > 0 ? 1 : -1; } }
+  const ok = await sn.bil(c.b, s); if (!sn.canli()) return; e += ok ? 6 : -3; d += ok ? 2 : 0;
+  if (Math.random() < .3 && ist(ID[c.b], ID[S.ben])) { await sn.kim(c.b, `${ilk(P)} ile ${ilk(ID[c.a])} içecek almaya gitti. Bir şey itiraf edeyim mi? Sana bakmadan duramıyorum.`, 1); const o = await sn.sor('Aramızda kalsın ama.', [['Bunu duymamış olayım. İkimizin de sevdiği var.', 'D', 0], ['Ben de fark ettim.', 'F', 1], [`${ilk(ID[c.a])} bunu bilmeli.`, 'C', 2]]); if (!sn.canli()) return; if (o[2] === 0) { d += 4; e += 2; await sn.de(1, 'Haklısın. Özür dilerim. Unutalım.', 0); } else if (o[2] === 1) { mutEkle(c, -18); const yk = Math.random() < P.sez * .15; e += yk ? -16 : 0; await (yk ? sn.kim(s, 'Bardakları bırakıp size baktım. Ne kadar sürdü bu bakışma?', 2) : sn.de(1, 'Geliyorlar. Gülümse.', 1)); } else { mutEkle(c, -10); d -= 6; await sn.kim(c.a, 'Bana söylediğin için sağ ol. Bu gece uzun olacak.', 2); } }
+  else { const p = await sn.oyun('Takım oyunu! Kaybeden çift tatlıları ısmarlıyor. Yeşilde durdur.', 90), pr = p === 1 ? 30 : 0; if (!sn.canli()) return; e += p === 1 ? 6 : p > .5 ? 3 : -1; S.coin = Math.max(0, S.coin + (p < .5 ? -10 : pr)); await sn.kim(p > .5 ? s : c.b, p === 1 ? 'Kazandık! Seninle takım olmak çok güzel.' : p > .5 ? 'Berabere. Tatlıları bölüşüyoruz.' : 'Tatlılar sizden! Ben iki tane alırım.', 1); }
+  if (!sn.canli()) return; const once = c.dost, b = birlikte(r); e = Math.round(e * (b ? .7 : 1)); oyna(r, e); mutEkle(c, 5); dostEkle(c, sinir(d + 4, -10, 24)); const od = dostlukOdul(c, once); S.saat = 2; yor(20); kaydet(); cal(e > 0 ? 'buyuk' : 'kotu');
+  if (deger(r) <= 0) { kapat(s, 'Çift buluşmasında bitti', 'notr'); return yenile(`${ilk(P)} eve tek başına gitti.`); } yenile(`${ilk(P)} ile ${b ? 'bağın' : 'kıvılcımın'} ${e >= 0 ? '+' : ''}${e}, şimdi ${deger(r)}. ${adlar(c)} ile dostluk ${c.dost}.${od}`);
+}
+async function evliSohbet(c, cf) {
+  const sn = ciftSahne(cf, S.yer === 'ofis' ? 2 : 9, c.id), yer = S.yer, e = esiKim(cf, c.id), es = eskisi(c.id);
+  await sn.de(1, es && es.d > 0 ? `Aa, sen. Evlendim ben, duydun mu? ${ilk(ID[e])} ile.` : cf.mut < 35 ? `${ilk(ID[e])} ile bu aralar pek konuşmuyoruz.` : `${ilk(ID[e])} için ekmek alıyorum. Evlilik işte.`, cf.mut < 35 ? 2 : 1); const o = await sn.sor('Senden ne haber?', [['İkinizi bir ara görmek isterim.', 'N', 1], ['Bir derdiniz varsa dinlerim.', 'D', 2], ['Acelem var, selam söyle.', '', 0, 0, 'Uzaklaş']]); if (!sn.canli()) return; if (!o[2]) return gez(yer);
+  dostEkle(cf, 3); if (o[2] === 2) mutEkle(cf, 4); kaydet(); await sn.de(1, o[2] === 1 ? 'Kapımız açık, ne zaman istersen.' : 'İyi geldi bu. Sağ ol.', 1); if (sn.canli()) gez(yer, null, `${adlar(cf)} ile dostluk ${cf.dost}. ${o[2] === 1 ? 'Kasabadan evlerine uğrayabilirsin.' : `Mutlulukları ${cf.mut}.`}`);
+}
+
+// ---------- çöpçatanlık ----------
+const uyum = (a, b) => sinir(45 + a.mk.filter(x => b.mk.includes(x)).length * 11 + [...a.sev].filter(x => b.sev.includes(x)).length * 7 - [...a.sev].filter(x => b.gic.includes(x)).length * 8 - [...b.sev].filter(x => a.gic.includes(x)).length * 8 + (GRUBU[a.id] === GRUBU[b.id] ? 6 : 0) - (Math.abs(a.alkol - b.alkol) > 1 ? 10 : 0) - (Math.abs(a.yas - b.yas) > 12 ? 12 : 0), 8, 98);
+const bekarlar = () => KADRO.filter(c => c.id !== S.ben && !mesgul(c.id) && !rel(c.id) && !K_().kis[c.id]);
+function copcatan() {
+  const k = K_(), yer = bina('cop'); secenek('Çöpçatan bürosu', k.es.length ? 'Her çift günde bir kez buluşur. Onlara fikir ver, 70 puana gelince evlenirler.' : 'İki bekar seç, buluştur, düğünlerini yap.', [...k.es.map(e => [adlar(e), () => tanistir(e), 'sari', `Puan ${e.p}/70${e.gun === k.gun ? ', bugün buluştular' : ''}`, e.gun === k.gun]), ['Yeni iki kişi seç', () => bekarSec(null), '', `${k.es.length}/${yer} çift. Dosya ücreti 60 coin`, k.es.length >= yer || S.coin < 60], ['Kapat', null, 'krem']]);
+}
+function bekarSec(a, g = 'k') {
+  const l = bekarlar(), u = a ? l.filter(b => b.id !== a.id && ist(a, b) && ist(b, a)).map(b => [b, uyum(a, b)]).sort((x, y) => y[1] - x[1]) : l.filter(c => c.g === g).map(c => [c]);
+  ekran(`<div class="ust"><button class="yuvar" id="g" aria-label="Geri">${IK.geri}</button><h2 style="font-size:23px">${a ? `${ilk(a)} için kim?` : 'Kimi evlendirelim?'}</h2></div>${a ? '' : `<div class="cipler"><button data-g="k" aria-pressed="${g === 'k'}">Kadınlar</button><button data-g="e" aria-pressed="${g === 'e'}">Erkekler</button></div>`}<div class="kaydir" style="flex:1"><div class="izgara">${u.map(([c, p]) => `<button class="kisikart" data-c="${c.id}" style="background:${zemin(c)}">${kucuk(c)}<div><b>${c.ad}, ${c.yas}</b><small>${p ? `Uyum yüzde ${p}` : `${c.is}. ${YON[c.g][c.yon]}`}</small></div></button>`).join('') || '<p style="grid-column:1/-1">Uygun bekar kalmamış.</p>'}</div></div>`, 'duz');
+  bag('#g', () => a ? bekarSec(null, a.g) : gez('m0')); bag('[data-g]', b => bekarSec(null, b.dataset.g)); bag('[data-c]', b => { const c = ID[b.dataset.c]; if (!a) return bekarSec(c); S.coin -= 60; const e = { a: a.id, b: c.id, p: Math.round(uyum(a, c) * .4), n: 0, gun: 0 }; K_().es.push(e); kaydet(); tanistir(e); });
+}
+async function tanistir(e) {
+  const a = ID[e.a], b = ID[e.b], k = K_(); e.gun = k.gun; e.n++; kaydet(); const mk = sec([...a.mk, ...b.mk]), sn = ciftSahne(e, MEKAN[mk][3]);
+  await sn.de(null, `${MEKAN[mk][0]}. ${adlar(e)}, ${e.n}. buluşma. Sen yan masada menünün arkasındasın.`, 0); await sn.kim(e.a, e.n === 1 ? `Merhaba, ben ${ilk(a)}. Biraz gerginim.` : 'Bu sefer daha az gerginim. Az.', 0);
+  const T = kar(Object.keys(TARZ).filter(t => t !== 'Y')).slice(0, 3); const iyi = [...a.sev].find(x => b.sev.includes(x)) || sec([...b.sev]); if (!T.includes(iyi)) T[rnd(3)] = iyi; const FIKIR = { D: 'Olduğun gibi ol, açık konuş.', A: 'Başarılarından bahset, parla.', M: 'Alçakgönüllü ol, soru sor.', K: 'Bir espri patlat.', R: 'Mum iste, göz göze gelin.', F: 'Biraz iltifat, biraz bakış.', Z: 'Derin bir soru sor.', C: 'Kalk, dansa kaldır.', N: 'Dinle, sadece dinle.' };
+  let d = 0; for (let i = 0; i < 2; i++) { const id = i ? e.a : e.b, kr = i ? b : a, X = ID[id]; sn.don(kr.id); const o = await sn.sor(`${ilk(kr)} masanın altından sana yazdı: "Ne yapayım? ${ilk(X)} sıkılmasın."`, kar(T).map(t => [FIKIR[t], t]), 0); const p = pk(X, o[1]) + 4; d += p; if (!sn.canli()) return; artiYaz(p); await sn.kim(id, sec(TEPKI[o[1]][p > 7 ? 'i' : p < 2 ? 'k' : 'n']), p > 7 ? 1 : p < 2 ? 2 : 0); if (!sn.canli()) return; }
+  e.p = sinir(e.p + d, 0, 100); kaydet(); if (e.p >= 70) { await sn.kim(e.a, `${ilk(b)}, çok erken belki ama biliyorum. Benimle evlenir misin?`, 1); await sn.kim(e.b, 'Evet! Yan masadaki de duydu mu? Evet!', 1); if (!sn.canli()) return; k.es = k.es.filter(x => x !== e); const cf = ciftYap(e.a, e.b), t = bina('dug') * 200; S.coin += t; const s = seviyeBak(); cal('buyuk'); kaydet(); return dugun(cf, `${adlar(cf)}. ${e.n} buluşma ve gizli bir danışman.`, t, s); }
+  if (e.n >= 5) { k.es = k.es.filter(x => x !== e); kaydet(); return gez('m0', null, `${adlar(e)} olmadı. Arkadaş kaldılar.`); } gez('m0', null, `Puan ${e.p}/70. ${e.p > 55 ? 'Az kaldı, yarın yine buluşacaklar.' : 'Yarın yine buluşacaklar.'}`);
+}
+
+// ---------- geçen gün ve kapıya gelenler ----------
+function kasabaGece() {
+  const k = K_(), h = []; k.gun++; for (const c of [...k.ciftler]) {
+    const g = gelir(c); c.kasa = Math.min(c.kasa + g, g * 6); if (!benimki(c)) { const t = hedefMut(c); c.mut = sinir(c.mut + (c.mut < t ? 2 : c.mut > t ? -1 : 0), 0, 100); if (c.mut <= 0) { h.push(`${adlar(c)} boşandı. Evleri boş kaldı.`); k.ciftler = k.ciftler.filter(x => x !== c); continue; } }
+    if (!benimki(c) && c.cocuk.length < 2 && k.gun - c.gun > 6 + c.cocuk.length * 8 && c.mut > 55 && Math.random() < .12) { const ad = sec(COCUK.filter(x => !k.ciftler.some(y => y.cocuk.includes(x)))) || sec(COCUK); c.cocuk.push(ad); h.push(`${adlar(c)} artık üç kişiden kalabalık: ${ad} geldi.`.replace('üç kişiden kalabalık', c.cocuk.length > 1 ? 'dört kişi' : 'üç kişi')); }
+  }
+  if (bina('bel')) { let n = 0; for (const c of k.ciftler) { n += Math.floor(c.kasa); c.kasa = 0; } if (n) { S.coin += n; h.push(`Belediye ${n} coin kira topladı.`); } } const s = seviyeBak(); if (s) h.push(s); return h.slice(0, 4);
+}
+function kasabaOlay() {
+  const k = K_(), b = evliMi(S.ben), bas = k.ciftler.filter(c => !benimki(c)); if (!bas.length && !b) return false;
+  const l = []; if (bas.length) l.push('kriz', 'kriz', 'gelen', 'tuz'); if (bas.length > 2) l.push('senlik'); if (bas.some(c => evi(c) && evi(c).sv < 4)) l.push('buyuk'); if (b && b.mut > 70 && b.cocuk.length < 2 && S.bebekGun !== S.gun && k.gun - b.gun >= 4 + b.cocuk.length * 8) l.push('bebek', 'bebek'); if (!l.length) return false;
+  olayOyna(sec(l), bas, b); return true;
+}
+async function olayOyna(t, bas, b) {
+  const k = K_(), c = t === 'bebek' ? b : t === 'kriz' ? [...bas].sort((x, y) => x.mut - y.mut)[rnd(Math.min(3, bas.length))] : t === 'buyuk' ? sec(bas.filter(x => evi(x) && evi(x).sv < 4)) : sec(bas); S.yer = 'ev';
+  if (t === 'bebek') { const s = esiKim(b, S.ben), sn = ciftSahne(c, evBg(), s); await sn.de(1, 'Dün gece boş odaya baktım. Orası bir çocuk odası olabilir, değil mi?', 0); const o = await sn.sor('Bir çocuğumuz olsun ister misin?', [['Evet. Duvarları sarıya boyayalım.', '', 1], ['Henüz değil. Biraz daha ikimiz olalım.', '', 0]]); S.bebekGun = S.gun; if (!sn.canli()) return; if (!o[2]) { await sn.de(1, 'Olur. Acelemiz yok.', 0); return sn.canli() && ev('Boş oda şimdilik ütü odası.'); } const ad = sec(COCUK); b.cocuk.push(ad); mutEkle(b, 8); await sn.de(null, 'Aylar göz açıp kapayınca geçti.'); await sn.de(1, `Adı ${ad} olsun.`, 1); if (!sn.canli()) return; cal('buyuk'); const s2 = seviyeBak(); kaydet(); return ev(`${ad} aileye katıldı. ${s2}`); }
+  if (t === 'kriz') { const X = sec(KRIZ), id = c[X[0]], sn = ciftSahne(c, evBg(), id); await sn.de(null, `Kapı çaldı. ${ID[id].ad}, gözleri şiş.`); const d = await sn.sohbet(X); if (!sn.canli()) return; const g = d > 0 ? d * 2 + 2 : -14; mutEkle(c, g); dostEkle(c, d > 0 ? 6 : -4); await sn.de(1, d > 0 ? 'Eve dönüyorum. Sağ ol.' : 'Keşke hiç gelmeseydim.', d > 0 ? 1 : 2); kaydet(); return sn.canli() && ev(`${adlar(c)}: mutluluk ${c.mut}.${c.mut < 25 ? ' Bu evlilik tehlikede, bir uğra.' : ''}`); }
+  const sn = ciftSahne(c, evBg(), sec([c.a, c.b])); await sn.de(null, `Kapıda ${adlar(c)}.`);
+  if (t === 'tuz') { const o = await sn.sor('Günaydın komşu, biraz tuzun var mı? Bir de tencere. Bir de tarif.', [['Al, benim pişirdiğimi de götürün.', 'N', 8], ['Tuz var, sabır yok.', 'K', 4], ['Marketi gösterebilirim.', 'D', -3]]); dostEkle(c, o[2]); await sn.de(1, o[2] > 5 ? 'Seni bu sokağa kim getirdiyse iyi etmiş.' : o[2] > 0 ? 'Tuz yeter, sabrı biz getiririz.' : 'Peki. Biz de yürürüz.', o[2] > 0 ? 1 : 2); kaydet(); return sn.canli() && ev(`Dostluk ${c.dost}.`); }
+  if (t === 'gelen') { const h = sec(['ck', 'ci', 'ki']); await sn.de(1, 'Geçiyorduk, uğradık. Elimiz boş değil.', 1); const d = await sn.sohbet(kaciriciSor(SOHBET, 'm')); if (!sn.canli()) return; S.canta[h] = (S.canta[h] || 0) + 1; dostEkle(c, 5 + d); mutEkle(c, 3); kaydet(); return ev(`${HEDIYE[h][0]} getirdiler, çantana koydun. Dostluk ${c.dost}.`); }
+  if (t === 'senlik') { const o = await sn.sor('Kasabada bir şenlik yapalım diyoruz. Destek olur musun?', [['Tabii, 120 coin benden.', 'N', 1], ['Şarkı söylerim, bedava.', 'K', 2], ['Bu ara olmaz.', 'D', 0]].filter(x => x[2] !== 1 || S.coin >= 120)); if (!sn.canli()) return; if (o[2] === 1) S.coin -= 120; k.ciftler.forEach(x => mutEkle(x, [-1, 8, 3][o[2]])); await sn.de(1, ['Peki, seneye artık.', 'Meydanı ışıklarla donatacağız!', 'Sesini duymuştuk. Yine de olur.'][o[2]], o[2] ? 1 : 0); kaydet(); return sn.canli() && ev(o[2] === 1 ? 'Şenlik sabaha kadar sürdü. Herkesin mutluluğu 8 arttı.' : o[2] ? 'Detone ama samimiydi. Mutluluk 3 arttı.' : 'Meydan bu yıl sessiz.'); }
+  const f = EVFIYAT[evi(c).sv + 1], o = await sn.sor(`Bu ev bize küçük geliyor. ${EVAD[evi(c).sv + 1]} hayal ediyoruz.`, [[`Yaptıralım. (${f} coin)`, 'N', 1], ['Biraz daha sabredin, sıra size gelecek.', 'D', 0], ['Küçük ev, büyük aşk.', 'R', 2]].filter(x => x[2] !== 1 || S.coin >= f)); if (!sn.canli()) return; if (o[2] === 1) { S.coin -= f; evi(c).sv++; mutEkle(c, 12); dostEkle(c, 10); } else mutEkle(c, o[2] ? 1 : -3); await sn.de(1, o[2] === 1 ? 'Ciddi misin? Bavulları açmayalım o zaman!' : 'Anlıyoruz. Hayal bedava.', o[2] === 1 ? 1 : 0); const s = seviyeBak(); kaydet(); return sn.canli() && ev(`${adlar(c)}: mutluluk ${c.mut}. ${s}`);
+}
+
 // ---------- sokakta karşılaşma ----------
 async function karsilas(c) {
   const r = rel(c.id), e = eskisi(c.id), yer = S.yer, geri = m => gez(yer, null, m);
-  if (r && r.asama === 'ev') return secenek(ilk(c), 'Evde, keyfi yerinde görünüyor.', [['Birlikte vakit geçir', () => r.vakit === S.gun ? bilgiVer('Bugün zaten birlikteydiniz', 'Biraz da özlesin.') : S.enerji < 20 ? yorgun() : hafta(r)], ['Sarıl', () => { if (r.sarGun === S.gun) return bilgiVer('Sıkı sıkı', 'Bugün üçüncü sarılma. Yine de güzel.'); r.sarGun = S.gun; r.ara = 0; oyna(r, 1); cal('iyi'); gez('ev', null, `${ilk(c)} başını omzuna koydu. Bağınız ${r.bag}.`); }, 'sari'], ['Kapat', null, 'krem']]);
+  if (evde(r)) return secenek(ilk(c), 'Evde, keyfi yerinde görünüyor.', [['Birlikte vakit geçir', () => r.vakit === S.gun ? bilgiVer('Bugün zaten birlikteydiniz', 'Biraz da özlesin.') : S.enerji < 20 ? yorgun() : hafta(r)], ['Sarıl', () => { if (r.sarGun === S.gun) return bilgiVer('Sıkı sıkı', 'Bugün üçüncü sarılma. Yine de güzel.'); r.sarGun = S.gun; r.ara = 0; oyna(r, 1); cal('iyi'); gez('ev', null, `${ilk(c)} başını omzuna koydu. Bağınız ${r.bag}.`); }, 'sari'], ['Kapat', null, 'krem']]);
   if (S.konusulan.includes(c.id)) return bilgiVer(c.ad, 'Bugün zaten konuştunuz.'); S.konusulan.push(c.id);
+  if (!r && evliMi(c.id)) return evliSohbet(c, evliMi(c.id));
   const sn = sahneKur(c, yer === 'ofis' ? 2 : 9, false), { de, sor } = sn; $('#ay').addEventListener('click', () => ayarlar(true));
   if (r) { await de(1, r.ara > 2 ? 'Aradığın yok, sorduğun yok.' : 'Seni burada görmek ne güzel!', r.ara > 2 ? 2 : 1); const o = await sor('Bir yere mi yetişiyorsun?', [['Hayır, biraz yürüyelim.', 'N'], ['Aklımdaydın, gerçekten.', 'R'], ['Maalesef, kaçmam lazım.', 'D']]); const d = c.gic.includes(o[1]) ? -2 : c.sev.includes(o[1]) ? 4 : 2; oyna(r, d); r.ara = 0; artiYaz(d); await de(1, sec(TEPKI[o[1]][d > 3 ? 'i' : d < 0 ? 'k' : 'n']), d > 0 ? 1 : 2); return sn.canli() && geri(`${ilk(c)} ile ayaküstü konuştun.`); }
   if (e) {
@@ -680,14 +923,14 @@ function evlen(r) {
 
 // ---------- sevgililik: birlikte vakit ----------
 async function hafta(r) {
-  const c = ID[r.id], sn = sahneKur(c, r.asama === 'ev' ? evBg() : 7, false), { de, sor, yuz } = sn; $('#ay').addEventListener('click', () => ayarlar(true)); r.vakit = S.gun; r.ara = 0; yor(20);
+  const c = ID[r.id], sn = sahneKur(c, evde(r) ? evBg() : 7, false), { de, sor, yuz } = sn; $('#ay').addEventListener('click', () => ayarlar(true)); r.vakit = S.gun; r.ara = 0; yor(20);
   if (r.olay.length >= OLAY.length) r.olay = []; const i = sec(OLAY.map((_, i) => i).filter(i => !r.olay.includes(i))), O = OLAY[i], yk = r.yalan.length && Math.random() < .25; let d;
   if (yk) { const y = r.yalan[0]; await de(null, `${ilk(c)} elinde telefonla karşına oturdu.`, 2); const o = await sor(`İlk günlerde ${y} söylemiştin. Doğru değilmiş. Neden?`, [['Seni kaybetmekten korktum. Özür dilerim.', 'D', -4], ['Yanlış anlamışsın.', 'Y', -16]]); await de('ben', o[0]); d = o[2]; r.yalan.shift(); }
   else { const o = await sor(doldur(O[0], c), O.slice(1).filter(x => x[3] <= S.coin).map(x => [doldur(x[0], c) + (x[3] ? ` (${x[3]} coin)` : ''), x[1], x[2], x[3]]), 0); d = o[2] + (c.sev.includes(o[1]) ? 4 : c.gic.includes(o[1]) ? -5 : 0); S.coin -= o[3]; if (o[1] === 'Y') { if (Math.random() < c.sez * .1) d = -12; else r.yalan.push('o gece doğruyu anlattığını'); } r.olay.push(i); }
   if (!sn.canli()) return; if (d > 0) d += vakitBonus(); oyna(r, d); r.hafta++; kaydet(); artiYaz(d); cal(d > 0 ? 'iyi' : 'kotu'); yuz(d > 0 ? 1 : 2, d > 0 ? 'zip' : 'sars');
   await de(1, d > 6 ? 'Seninle her şey daha kolay.' : d > 0 ? 'İyi ki varsın.' : d > -6 ? 'Hm. Neyse, boş ver.' : 'Bunu unutmayacağım.'); if (!sn.canli()) return;
   if (r.bag <= 0) { await de(1, 'Çok denedim. Artık yapamıyorum.', 2); await de(null, 'Kapı usulca kapandı.'); kapat(r.id, 'Seni terk etti', 'kotu'); return ev(`${ilk(c)} gitti. Rafta iki fincan kaldı. Zaman geçecek, sonra sıradaki date gelecek.`); }
-  ev(`Bağınız ${r.bag}. ${r.asama === 'sevgili' ? (tasinir(r) ? 'Telefondan birlikte yaşamayı teklif edebilirsin.' : 'Birlikte yaşamak için 75 bağ ve en az 5 gün sevgililik gerekiyor.') : evlenir(r) ? 'Evlilik teklifi zamanı gelmiş olabilir.' : 'Evlilik için 95 bağ ve aynı evde en az 7 gün gerekiyor.'}`);
+  ev(`Bağınız ${r.bag}. ${r.asama === 'sevgili' ? (tasinir(r) ? 'Telefondan birlikte yaşamayı teklif edebilirsin.' : 'Birlikte yaşamak için 75 bağ ve en az 5 gün sevgililik gerekiyor.') : r.asama === 'evli' ? 'Evlilik emek ister, bugün emek verdin.' : evlenir(r) ? 'Evlilik teklifi zamanı gelmiş olabilir.' : 'Evlilik için 95 bağ ve aynı evde en az 7 gün gerekiyor.'}`);
 }
 
 // ---------- entrikalar: her sabah birinin çıkma ihtimali var ----------
@@ -695,7 +938,7 @@ const herkes = f => S.rehber.filter(f || (() => true));
 const ENT = {
   santaj: { mesaj: 1, kur() { const r = sec(herkes(x => x.yalan.length)); if (!r) return; return { r: r.id, f: sec(GRUBU[r.id].u.filter(x => x !== r.id && x !== S.ben)) }; }, ok: x => rel(x.r) && rel(x.r).yalan.length,
     async oyna(x, { de, sor }) { const r = rel(x.r), R = ID[x.r]; await de(1, `${ilk(R)} arkadaşım. Ona söylediğin yalanı biliyorum.`, 2); const o = await sor('Seksen coin, ben de unutayım. Yoksa bu akşam anlatırım.', [['Al, 80 coin. Bu burada kapansın.', '', 'ode', 0, 'Öde'], ['Anlat. Umurumda değil.', 'C', 'anlat'], ['Gerek yok, önce ben itiraf edeceğim.', 'D', 'itiraf']].filter(y => y[2] !== 'ode' || S.coin >= 80)); const y = r.yalan.shift(); if (o[2] === 'ode') { S.coin -= 80; await de(1, 'Akıllıca. Ben seni hiç görmedim.', 0); return 'Sustu. Şimdilik. 80 coin gitti.'; } if (o[2] === 'anlat') { oyna(r, -14); return `${ilk(R)} öğrendi: ${y} söylemiştin ama doğru değildi. 14 puan kaybettin.`; } const d = R.sev.includes('D') ? 4 : -4; oyna(r, d); await de(1, 'Vay. Bunu beklemiyordum. Peki.', 0); return `${ilk(R)} itirafını dinledi. ${d > 0 ? 'Cesaretine saygı duydu.' : 'Biraz kırıldı ama kaldı.'}`; } },
-  eski: { mesaj: 1, kur() { const e = sec(S.gecmis.filter(x => x.t !== 'kotu' && x.d > 0 && !x.n.includes('evet'))); return e && { r: e.id, f: e.id }; }, ok: x => eskisi(x.r) && !rel(x.r),
+  eski: { mesaj: 1, kur() { const e = sec(S.gecmis.filter(x => x.t !== 'kotu' && x.d > 0 && !mesgul(x.id))); return e && { r: e.id, f: e.id }; }, ok: x => eskisi(x.r) && !rel(x.r) && !mesgul(x.r),
     async oyna(x, { de, sor }) { const sv = sevgili(), E = ID[x.r]; await de(1, 'Bunu yazmamam lazım ama. Seni unutamadım.', 0); const o = await sor('Bir şans daha versek?', [['Buluşalım.', 'R', 1], ['O sayfa kapandı. Kendine iyi bak.', 'D', 0], ...(sv ? [[`Mesajı ${ilk(ID[sv.id])} ile paylaş`, 'N', 2]] : [])].filter(y => y[2] !== 1 || S.rehber.length < 4)); if (o[2] === 1) { S.gecmis = S.gecmis.filter(y => y.id !== x.r); yeniRel(x.r, 42); await de(1, 'Bu sefer farklı olacak. Olacak, değil mi?', 1); return `${ilk(E)} geri döndü. Kıvılcım 42.${sv ? ` ${ilk(ID[sv.id])} bilmiyor.` : ''}`; } if (o[2] === 2) { oyna(sv, 6); return `${ilk(ID[sv.id])} güvenine teşekkür etti. Bağ 6 arttı.`; } await de(1, 'Anladım. Yine de yazdığıma pişman değilim.', 0); return 'Bazı mesajlar cevapla biter.'; } },
   sadakat: { kur() { const sv = sevgili(); if (!sv || S.rehber.length > 3) return; const f = GRUBU[sv.id].u.filter(x => !rel(x) && !eskisi(x) && uyar(ID[S.ben], ID[x])); return f.length ? { r: sv.id, f: sec(f) } : null; }, ok: x => birlikte(rel(x.r)),
     async oyna(x, { de, sor }) { const sv = rel(x.r), R = ID[x.r], F = ID[x.f]; await de(null, `${F.ad} kapında. ${ilk(R)} ile aynı çevreden.`); await de(1, `${ilk(R)} seni hak etmiyor. Bunu söylemeden duramadım.`, 1); const o = await sor('Bir kahve içsek, kimse bilmese?', [[`${ilk(R)} ile mutluyum. Git lütfen.`, 'D', 0], ['Bir kahveden bir şey olmaz.', 'F', 1], [`Bunu ${ilk(R)} ile konuşacağım.`, 'N', 2]]); if (!o[2]) { const t = Math.random() < .5; if (t) oyna(sv, 7); await de(1, t ? 'Geçtin. Bu bir testti, beni o gönderdi.' : 'Peki. Bu konuşma olmadı.', t ? 1 : 2); return t ? `${ilk(R)} seni denemiş. Bağ 7 arttı ama bu normal mi?` : 'Kapıyı kapattın.'; } if (o[2] === 1) { yeniRel(F.id, 35); S.yakalan = { id: x.r, diger: F.id, p: .5 }; await de(1, 'Aramızda kalacak. Söz.', 1); return `${ilk(F)} rehberine girdi. Bu sır pahalıya patlayabilir.`; } oyna(sv, 4); await de(1, 'Yapma. Lütfen.', 2); return `${ilk(R)} öfkelendi ama sana değil. Bağ 4 arttı.`; } },
@@ -709,7 +952,7 @@ const ENT = {
     async oyna(x, { de, sor }) { const r = rel(x.r), R = ID[x.r], g = GRUBU[x.r]; await de(1, `Bu akşam ${g.ad} toplanıyor. ${ilk(R)} de geliyor. Sen de gel, seni merak ediyoruz.`, 1); const o = await sor('Eli boş gelme ama.', [['Gelirim, içecekler benden. (40 coin)', 'N', 1], ['Gelirim ve herkesi kendime hayran bırakırım.', 'A', 2], ['Bu akşam olmaz, başka zaman.', 'D', 0]].filter(y => y[2] !== 1 || S.coin >= 40)); if (!o[2]) return `${ilk(R)} biraz bozuldu ama anladı.`; S.bilgi[x.r] = 1; if (o[2] === 1) { S.coin -= 40; oyna(r, 7); S.gecmis.filter(y => arkadas(y.id, x.r) && y.t === 'kotu').forEach(y => y.t = 'notr'); await de(1, `Seni sevdik. ${ilk(R)} şanslı.`, 1); return `${g.ad} seni sevdi. ${ilk(R)} ile 7 puan kazandın, sevdiği yerleri öğrendin.`; } const d = R.sev.includes('A') ? 6 : R.gic.includes('A') ? -6 : 1; oyna(r, d); return d > 1 ? `${ilk(R)} seninle gurur duydu. ${d} puan.` : `Gecenin sonunda herkes senden konuşuyordu, pek iyi anlamda değil. ${d} puan.`; } }
 };
 async function yakalandi(x) {
-  const r = rel(x.id), D = ID[x.diger]; S.yakalan = null; if (!birlikte(r)) return ev(); const c = ID[x.id], sn = sahneKur(c, r.asama === 'ev' ? evBg() : 7, false), { de, sor } = sn;
+  const r = rel(x.id), D = ID[x.diger]; S.yakalan = null; if (!birlikte(r)) return ev(); const c = ID[x.id], sn = sahneKur(c, evde(r) ? evBg() : 7, false), { de, sor } = sn;
   await de(null, `${ilk(c)} ayakta bekliyor. Telefonunda bir fotoğraf var: sen ve ${D.ad}.`, 2); if (arkadas(x.id, x.diger)) await de(1, `${ilk(D)} benim arkadaşım. Arkadaşım!`, 2);
   const o = await sor('Bir kere soracağım. Bu ne?', [['Doğru. Hata yaptım, bitireceğim.', 'D', 'd'], ['Sadece arkadaşız, abartıyorsun.', 'Y', 'y'], [`${ilk(D)} ile olmak istiyorum.`, 'C', 'c']]); if (o[2] === 'c') { await de(1, 'O zaman git.', 2); kapat(c.id, 'Başkası için ayrıldın', 'kotu'); if (rel(D.id)) oyna(rel(D.id), 10); return sn.canli() && ev(`${ilk(c)} ile bitti. ${ilk(D)} mesaj attı: "Gerçekten mi?"`); }
   if (o[2] === 'd') { oyna(r, -22); if (rel(D.id)) kapat(D.id, 'Sevgilin öğrenince bitirdin', 'notr'); await de(1, r.bag > 0 ? 'Güvenim kırıldı. Tamir etmek sana düşüyor.' : 'Bunu affedemem.', 2); } else { const yk = Math.random() < c.sez * .17; oyna(r, yk ? -45 : -8); if (!yk) r.yalan.push(`${ilk(D)} ile sadece arkadaş olduğunu`); await de(1, yk ? 'Mesajları da gördüm. Bir de yalan söylüyorsun.' : 'İnanmak istiyorum. Lütfen beni aptal yerine koyma.', 2); }
@@ -717,6 +960,7 @@ async function yakalandi(x) {
 }
 function entrika() {
   if (S.yakalan) { const x = S.yakalan; if (Math.random() < x.p) return yakalandi(x); S.yakalan = null; }
+  if (Math.random() < .4 && kasabaOlay()) return;
   const hk = S.gun > 2 && hikayeSec(); if (hk && Math.random() < (S.hik[hk.g] ? .8 : .5)) return hikayeOyna(hk);
   if (S.gun > 2 && Math.random() < .6) for (const k of kar(Object.keys(ENT))) {
     if (k === S.sonEnt || S.bekle.some(x => x.k === k)) continue; const x = ENT[k].kur(); if (!x) continue; x.k = k; S.sonEnt = k;
@@ -726,10 +970,5 @@ function entrika() {
 function mesajOku() { const x = S.bekle.shift(); if (!x) return gez(S.yer); ENT[x.k].ok(x) ? entOyna(x) : gez(S.yer, null, 'Mesaj silinmiş.'); }
 async function entOyna(x) { const yer = S.yer, sn = sahneKur(ID[x.f], yer === 'ev' ? evBg() : 9, false); $('#ay').addEventListener('click', () => ayarlar(true)); kaydet(); const m = await ENT[x.k].oyna(x, sn); for (const r of [...S.rehber]) if (deger(r) <= 0) kapat(r.id, birlikte(r) ? 'Seni terk etti' : 'Seni sildi', 'kotu'); if (sn.canli()) gez(yer, null, m); }
 
-function son(r) {
-  const c = ID[r.id], ben = ID[S.ben]; cal('buyuk'); kapat(r.id, 'Bir ömür için evet dedi', 'iyi'); const g = S.gecmis.length, dv = kar(GRUBU[c.id].u.filter(x => x !== c.id && x !== ben.id)).slice(0, 5); kaydet();
-  ekran(`<div class="bg los" style="background-image:url(img/bg5.webp)"></div><div class="cift">${kisi(ben, 1)}${kisi(c, 1)}</div><div class="logo"><h1 style="font-size:52px">Mutlu son</h1><p>${ilk(ben)} ve ${ilk(c)}. ${S.gun} gün, ${g} kişi, bir evet.</p><div class="davetli">${dv.map(i => minik(ID[i])).join('')}</div><p>${GRUBU[c.id].ad} düğünde</p></div><div class="bos"></div><div class="menualt"><button class="btn" id="yn">Yeni karakterle başla</button><button class="btn krem" id="dv">Bu karakterle devam et</button></div>`);
-  bag('#yn', cinsiyet); bag('#dv', () => ev('Paralel bir evrende hâlâ bekarsın. Telefonun seni bekliyor.'));
-}
 giyin(); menu(); bulutBagla();
 setTimeout(() => ['harita1', 'atlas_k', 'atlas_e'].forEach(x => { new Image().src = `img/${x}.webp`; }), 1500);

@@ -12,5 +12,6 @@ Oyna: https://berkeszr.github.io/kivilcim/
 | `metin.js`, `cevre.js` | Diyaloglar, mekanlar, arkadaş çevreleri |
 | `hikaye.js` | 17 çevre hikayesi |
 | `esya.js` | Aksesuarlar, ev eşyaları, ev temaları |
+| `kasaba.js` | Mahalleler, binalar, hedefler, evli çift sahneleri |
 | `oyun.js` | Oyunun mantığı |
 | `img/`, `ses/` | Görseller ve İngilizce sesler |
