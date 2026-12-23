@@ -1,4 +1,4 @@
-# Kıvılcım
+# Entrika
 
 100 karakterli, seçimlerle ilerleyen Türkçe date oyunu. Telefonda dikey oynanır, ana ekrana eklenince tam ekran ve internetsiz çalışır.
 
