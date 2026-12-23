@@ -46,6 +46,8 @@ MEKAN_KONU && NASIL.splice(0, NASIL.length,
   ['Görünüm ve ev', 'Butikten giyin, sevdiği tarzı ya da rengi giyersen fark eder. Mobilyacıdan aldığın her eşyanın bir faydası var.'],
   ['Hikayeler', '17 çevrenin her birinde üç bölümlük bir hikaye var. Seçimlerin sonu değiştirir, bulduğun sonlar yeni oyunda da kalır.'],
   ['İlişki', 'Etkile, teklif et, sevgili ol, aynı eve taşın, evlen. İhmal edersen bağ zayıflar.'],
+  ['Görevler', 'Üstteki çubuk sana hep bir hedef verir. Dokununca yol gösterir, bitince ödülünü alırsın.'],
+  ['Tanışmak', 'Sokakta konuşma balonu olan kişilere dokun. İsimlerini ancak tanışınca öğrenirsin.'],
   ['Kasaba', 'Mahallenin üst ucundan kasabaya çıkılır. Evlenen her çift boş bir eve taşınır, kira öder. Coinle ev yap, büyüt, bina dik, yeni mahalle aç.'],
   ['Yeni karakter', 'Evlenince oyun bitmez. Aynı kasabada yeni biri olarak başla ya da eski karakterine dön. Coinler ortaktır.'],
   ['Komşuluk', 'Evli çiftlere misafirliğe git, yemeğe çağır, sevgilinle çift buluşmasına çık. Dostluk büyüdükçe kapılar açılır.']);

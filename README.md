@@ -14,5 +14,6 @@ Oyna: https://berkeszr.github.io/kivilcim/
 | `esya.js` | Aksesuarlar, ev eşyaları, ev temaları |
 | `kasaba.js` | Mahalleler, binalar, hedefler, evli çift sahneleri |
 | `hayat.js`, `soy.js` | Gazete, hayat amaçları, bayramlar, yeni nesil |
+| `uc.js` | Haritadaki 3B karakterleri çizen three.js alt kümesi (MIT) |
 | `oyun.js` | Oyunun mantığı |
 | `img/`, `ses/` | Görseller ve İngilizce sesler |
