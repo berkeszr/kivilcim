@@ -24,14 +24,6 @@ const BINA = {
 };
 const BINASIRA = ['cop', 'kaf', 'dug', 'kut', 'res', 'sag', 'oku', 'sin', 'lun', 'bel'];
 const KSV = [[0, 'Mezra'], [8, 'Köy'], [30, 'Kasaba'], [75, 'İlçe'], [150, 'Şehir'], [280, 'Büyükşehir']];
-// [ad, ödül, koşul(K, kasaba yardımcıları)]
-const HEDEF = [
-  ['İlk düğün', 150, k => [k.ciftler.length, 1]], ['İlk bina', 150, k => [Object.keys(k.bina).length, 1]], ['Bir eve misafirliğe git', 80, k => [k.say.mis || 0, 1]],
-  ['İlk çift buluşması', 120, k => [k.say.cd || 0, 1]], ['Üç evli çift', 300, k => [k.ciftler.length, 3]], ['Bir evi villaya çevir', 250, k => [Math.max(0, ...k.ciftler.map(c => c.ev ? k.ev[c.ev].sv : 0)), 3]],
-  ['Evinde beş akşam yemeği ver', 250, k => [k.say.agir || 0, 5]], ['İki ayrı karakterle evlen', 400, k => [k.ciftler.filter(c => c.ben).length, 2]], ['Üç çocuk', 300, k => [k.ciftler.reduce((a, c) => a + c.cocuk.length, 0), 3]],
-  ['On evli çift', 800, k => [k.ciftler.length, 10]], ['Bir çiftle aile dostu ol', 300, k => [Math.max(0, ...k.ciftler.map(c => c.dost)), 100]], ['Bütün binalar', 1500, k => [Object.keys(k.bina).length, 10]],
-  ['Yirmi beş evli çift', 2000, k => [k.ciftler.length, 25]], ['Herkes evli: elli çift', 10000, k => [k.ciftler.length, 50]]
-];
 const COCUK = ['Deniz', 'Umut', 'Ada', 'Toprak', 'Nehir', 'Rüzgar', 'Güneş', 'Çınar', 'Yağmur', 'Derin', 'Ege', 'Defne', 'Kuzey', 'Mavi', 'Bulut', 'Ilgaz'];
 
 // Misafirlik ve ev sahipliği: [konuşan a ya da b, söz, [cevap, tarz], ...]

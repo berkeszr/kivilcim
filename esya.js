@@ -5,7 +5,6 @@ const AKS = {
   a_fotr: ['Fötr şapka', 130, 'R', 's', 1.42, 0, 1], a_bere: ['Ponponlu bere', 50, 'M', 's', 1.1, .1, 1], a_kovboy: ['Kovboy şapkası', 140, 'C', 's', 1.6, .02, 1], a_cicek: ['Çiçek tacı', 75, 'R', 's', 1.12, .02, 0], a_tac: ['Altın taç', 500, 'A', 's', .8, -.28, 0], a_kasket: ['Kasket', 85, 'D', 's', 1.25, .02, 1], a_kulak: ['Beyaz kulaklık', 160, 'K', 'k', 1.5, 0], a_ressam: ['Ressam beresi', 70, 'Z', 's', 1.25, -.1, 1],
   a_papyon: ['Papyon', 60, 'A', 'b', .62, .42], a_kolye: ['Kalpli altın kolye', 180, 'F', 'b', .78, .62], a_inci: ['İnci kolye', 200, 'N', 'b', .72, .55], a_fular: ['Kırmızı fular', 65, 'C', 'b', .95, .62]
 };
-const TUR = { g: ['Gözlük', 'gozluk'], s: ['Şapka', 'sapka'], k: ['Şapka', 'sapka'], b: ['Boyun', 'boyun'] };
 const RENK = { kirmizi: ['Kırmızı', '#c83c3c'], mavi: ['Mavi', '#1e5a96'], yesil: ['Yeşil', '#288c3c'], sari: ['Sarı', '#f0be28'], pembe: ['Pembe', '#f0aac8'], siyah: ['Siyah', '#2d282d'], beyaz: ['Beyaz', '#f5f0eb'], mor: ['Mor', '#783ca0'] };
 const RENK_FIYAT = 40;
 KADRO.forEach((c, i) => c.renk = Object.keys(RENK)[(i * 5 + c.yas) % 8]);

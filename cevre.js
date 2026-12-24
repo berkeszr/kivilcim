@@ -37,19 +37,5 @@ const AKT = {
   kr: ['Şarkının tiz notası', 'Notayı yeşilde yakala.', 'Salon sustu, sonra alkış koptu.', 'Yarım ton aşağı ama duygulu.', 'Bir bardak çatladı sanki.'],
   gp: ['Gölette kayık', 'Kürek ritmini yeşilde tut.', 'Kayık gölün ortasına süzüldü.', 'Biraz daire çizdiniz.', 'Sazlığa girdiniz. Ördekler kızgın.']
 };
-MEKAN_KONU && NASIL.splice(0, NASIL.length,
-  ['Gez', 'Zemine dokun, oraya yürü. Etiketlere ve insanlara dokununca bir şeyler olur.'],
-  ['Günün', 'Sabah işe git, akşam buluş, gece uyu. Enerjin bitince yiyecek al ya da yat.'],
-  ['Dosya', 'Karşındakinin neyi sevdiği dosyasında yazar. Sevdiği ortamı ise arkadaşlarından öğrenirsin.'],
-  ['Yalan borçtur', 'O an puan getirir, sonra buluşmada ya da bir şantajcının mesajında geri döner.'],
-  ['Herkes birbirini tanır', 'Eski sevgilinin arkadaşı yeni date\'in olabilir. Nasıl ayrıldığın konuşulur.'],
-  ['Görünüm ve ev', 'Butikten giyin, sevdiği tarzı ya da rengi giyersen fark eder. Mobilyacıdan aldığın her eşyanın bir faydası var.'],
-  ['Hikayeler', '17 çevrenin her birinde üç bölümlük bir hikaye var. Seçimlerin sonu değiştirir, bulduğun sonlar yeni oyunda da kalır.'],
-  ['İlişki', 'Etkile, teklif et, sevgili ol, aynı eve taşın, evlen. İhmal edersen bağ zayıflar.'],
-  ['Görevler', 'Üstteki çubuk sana hep bir hedef verir. Dokununca yol gösterir, bitince ödülünü alırsın.'],
-  ['Tanışmak', 'Sokakta konuşma balonu olan kişilere dokun. İsimlerini ancak tanışınca öğrenirsin.'],
-  ['Kasaba', 'Mahallenin üst ucundan kasabaya çıkılır. Evlenen her çift boş bir eve taşınır, kira öder. Coinle ev yap, büyüt, bina dik, yeni mahalle aç.'],
-  ['Yeni karakter', 'Evlenince oyun bitmez. Aynı kasabada yeni biri olarak başla ya da eski karakterine dön. Coinler ortaktır.'],
-  ['Komşuluk', 'Evli çiftlere misafirliğe git, yemeğe çağır, sevgilinle çift buluşmasına çık. Dostluk büyüdükçe kapılar açılır.']);
 const TEKLIF = [['Sade bir cümleyle', 'D', 0, 'Seninle olmak istiyorum. Sevgilim olur musun?'], ['El yazısı mektupla', 'R', 10, 'Bunu yüzüne söyleyemedim, yazdım. Okur musun?'], ['Şakayla', 'K', 0, 'Seni sevgilim ilan ediyorum. İtiraz süresi üç saniye.'], ['Herkesin önünde', 'A', 0, 'Herkes bir saniye baksın! Bu insana bir sorum var.'], ['Çiçekle, onu dinleyerek', 'N', 40, 'Önce sen söyle: benimle nasıl hissediyorsun? Çünkü ben kalmak istiyorum.'], ['Kolyeyle', 'F', 220, 'Bunu takar mısın? Her bakışında sevgilini hatırla, yani beni.']];
 const SIR = ['yurt dışından bir iş teklifi almış', 'geçen yıl nişanı atmış', 'epey borcu varmış', 'eski sevgilisiyle hâlâ mesajlaşıyormuş', 'işinden ayrılmayı düşünüyormuş'];

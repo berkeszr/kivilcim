@@ -11,7 +11,6 @@ const TARZ = {
   C: ['Cesur davran', 'Maceracı ruhlara çekilir', 'Aceleci cesaret onu huzursuz eder'],
   N: ['İlgi göster', 'Dinleyen ve soran insana bağlanır', 'Üstüne düşülünce boğulur']
 };
-const YON = { k: { H: 'Heteroseksüel', G: 'Lezbiyen', B: 'Biseksüel' }, e: { H: 'Heteroseksüel', G: 'Gey', B: 'Biseksüel' } };
 const ALKOL = ['İçki içmez, içkili yerleri sevmez', 'Arada bir kadeh içer', 'Güzel bir kadehe hayır demez'];
 const BEDEN = ['İnce yapılı', 'Orta yapılı', 'Atletik', 'Kilolu'];
 
@@ -122,10 +121,12 @@ const OLAY = [
   ['Yağmurda kaldınız, taksi yok.', ['Elini tut, koşun', 'C', 6, 0], ['Ceketini ona ver', 'N', 5, 0], ['"Bu tam filmlik" deyip dans et', 'R', 6, 0]]
 ];
 const NASIL = [
-  ['Kendini seç', '100 karakterden biri olarak başla. Mesleğin maaşını, yönelimin kiminle eşleşeceğini belirler.'],
-  ['Dosyayı oku', 'Buluşmadan önce karşındakinin dosyası önünde. Neyi sevdiği, neye sinir olduğu orada yazar.'],
-  ['Mekan ve hediye', 'İçki içmeyen birini bara götürme. Pahalı hediye her zaman doğru hediye değildir.'],
-  ['Kıvılcımı büyüt', 'Verdiğin cevaplar kıvılcımı oynatır. Çubuktaki işareti geçersen etkilenmiştir.'],
-  ['Yalan borçtur', 'Yalan o an puan getirir ama sonraki buluşmada önüne çıkabilir.'],
-  ['Evde karar ver', 'Her buluşmadan sonra devam et ya da yenisine geç. Coin bitince işe git.']
+  ['Gez', 'Zemine dokun, oraya yürü. Haritayı parmağınla kaydırabilirsin. Etiketlere ve insanlara dokununca bir şeyler olur.'],
+  ['Görevler', 'Üstteki çubuk hep bir sonraki adımı gösterir. Dokununca yol gösterir, bitince ödülünü alırsın.'],
+  ['Tanış', 'Başında konuşma balonu olan biriyle konuş. İsimleri ancak tanışınca öğrenirsin.'],
+  ['Buluş', 'Dosyasını oku, sevdiği yeri ve konuşma tarzını seç. Kıvılcım çizgiyi geçince sevgili olabilirsiniz.'],
+  ['Yalan borçtur', 'O an puan getirir, sonra buluşmada ya da bir şantajcının mesajında geri döner.'],
+  ['Herkes birbirini tanır', 'Eski sevgilinin arkadaşı yeni date\'in olabilir. Olanları sabah gazetesinden izle, istersen karış.'],
+  ['Günün', 'Sabah işe git, akşam buluş, gece uyu. Enerjin bitince mutfakta bir şeyler ye.'],
+  ['Kasaba', 'Evlenince oyun bitmez. Çiftler evlere yerleşir, kira öder. Aynı kasabada yeni biri olarak da oynayabilirsin.']
 ];
