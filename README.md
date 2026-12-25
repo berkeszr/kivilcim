@@ -13,6 +13,7 @@ Oyna: https://berkeszr.github.io/kivilcim/
 | `hikaye.js` | 17 çevre hikayesi |
 | `esya.js` | Aksesuarlar, ev eşyaları, ev temaları |
 | `kasaba.js` | Mahalleler, binalar, hedefler, evli çift sahneleri |
+| `sohbet.js` | Karşılaşma ve sohbet yazıları |
 | `hayat.js`, `soy.js` | Gazete, hayat amaçları, bayramlar, yeni nesil |
 | `uc.js` | Haritadaki 3B karakterleri çizen three.js alt kümesi (MIT) |
 | `oyun.js` | Oyunun mantığı |
