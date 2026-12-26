@@ -128,5 +128,6 @@ const NASIL = [
   ['Yalan borçtur', 'O an puan getirir, sonra buluşmada ya da bir şantajcının mesajında geri döner.'],
   ['Herkes birbirini tanır', 'Eski sevgilinin arkadaşı yeni date\'in olabilir. Olanları sabah gazetesinden izle, istersen karış.'],
   ['Günün', 'Sabah işe git, akşam buluş, gece uyu. Enerjin bitince mutfakta bir şeyler ye.'],
-  ['Kasaba', 'Evlenince oyun bitmez. Çiftler evlere yerleşir, kira öder. Aynı kasabada yeni biri olarak da oynayabilirsin.']
+  ['Kasaba', 'Evlenince oyun bitmez. Çiftler evlere yerleşir, kira öder. Aynı kasabada yeni biri olarak da oynayabilirsin.'],
+  ['Arkadaşlar', 'Mahallede Arkadaşlar düğmesine dokun, kasaba kur ve kodu yolla. Aynı kasabada 8 kişiye kadar oynarsınız.']
 ];

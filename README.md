@@ -16,5 +16,5 @@ Oyna: https://berkeszr.github.io/kivilcim/
 | `sohbet.js` | Karşılaşma ve sohbet yazıları |
 | `hayat.js`, `soy.js` | Gazete, hayat amaçları, bayramlar, yeni nesil |
 | `uc.js` | Haritadaki 3B karakterleri çizen three.js alt kümesi (MIT) |
-| `oyun.js` | Oyunun mantığı |
+| `oyun.js` | Oyunun mantığı. Arkadaş kasabası Supabase üzerinden çalışır |
 | `img/`, `ses/` | Görseller ve İngilizce sesler |
