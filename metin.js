@@ -129,6 +129,7 @@ const NASIL = [
   ['Yalan borçtur', 'O an puan getirir, sonra buluşmada ya da bir şantajcının mesajında geri döner.'],
   ['Herkes birbirini tanır', 'Eski sevgilinin arkadaşı yeni date\'in olabilir. Olanları sabah gazetesinden izle, istersen karış.'],
   ['Takvim', 'Sol üstteki takvime dokun. Her mevsim 14 gün, içinde bir şenlik, bir büyük kutlama ve iki gezgin satıcı günü var. Doğum günlerini unutma.'],
+  ['Mevsim bileti', 'Takvimin içinde. Oynadıkça 10 seviye açılır. Ücretsiz yol herkesin, altın yolu coin ile açarsın. Eşyaları o mevsime özel.'],
   ['Laf ağır yayılır', 'Gizli bir buluşma önce bir kişiye, sonra bir masaya, sonra mahalleye ulaşır. Kafeden ne konuşulduğunu öğren, istersen lafı değiştir.'],
   ['Günün', 'Sabah işe git, akşam buluş, gece uyu. Enerjin bitince mutfakta bir şeyler ye.'],
   ['Evin', 'Salon ve bahçe aç, takımları tamamla, eşyaları parmağınla yerleştir. Bahçeye ektiğini her gün sula.'],

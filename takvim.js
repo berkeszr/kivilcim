@@ -20,3 +20,9 @@ const EKIN = {
 };
 // Kulaktan kulağa: laf yayıldıkça geçtiği basamaklar
 const SOYLENTI = [[0, 'Bir kişi gördü', 'Şimdilik tek bir kişi biliyor.'], [25, 'Bir masa konuşuyor', 'Kafede bir masada adın geçti.'], [50, 'Mahalle fısıldıyor', 'Lafın sevgiline ulaşması an meselesi.'], [75, 'Kasabada duymayan kalmadı', 'Bugün yarın kapıda olur.']];
+
+// Mevsim bileti: 10 seviye, her seviye BILETSV puan, günde en çok BILETGUN puan. Altın yol coin ile açılır.
+// Ödül: c coin, h hediye, t mavi gül tohumu, e eşya, r kıyafet rengi. A, B, C o mevsimin üç eşyası, R rengi
+const BILETSV = 40, BILETGUN = 60, BILETFIYAT = 500, BILETPUAN = { uyku: 10, gazete: 4, tan: 6, num: 4, date: 12, mesai: 8, hediye: 2, alis: 4, kutla: 15, senlik: 30, hasat: 4, ek: 2, sula: 1, karis: 6, mis: 6, cd: 12, sus: 6, amac: 8, mudur: 8, oda: 10, agir: 4 };
+const BILET = [[['c', 40], ['r', 'R']], [['h', 'ck'], ['c', 60]], [['c', 50], ['h', 'mg']], [['h', 'ci'], ['c', 80]], [['e', 'A'], ['e', 'B']], [['c', 60], ['h', 'pe']], [['h', 'ki'], ['c', 100]], [['c', 80], ['h', 'mg']], [['t', 1], ['c', 150]], [['c', 150], ['e', 'C']]];
+const BILETMEV = [['m_kafes', 'm_bonsai', 'm_kemer', 'kiraz'], ['m_flamingo', 'm_sorf', 'm_dondurma', 'turkuaz'], ['m_kabakf', 'm_sallanan', 'm_firin', 'bakir'], ['m_kardan', 'm_karkure', 'm_cam', 'buz']];
