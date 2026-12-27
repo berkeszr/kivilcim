@@ -28,6 +28,7 @@ const HEDIYE = {
   sp: ['Spor çantası', 110, 'Haftanın altı günü hareket halinde', 'Spor hediyesini imalı bulur'],
   ma: ['Maç bileti', 130, 'Tribünde sesi kısılır', 'Stadyum gürültüsüne gelemez'],
   kn: ['Konser bileti', 140, 'Canlı müzik onu bambaşka biri yapar', 'Kalabalık konserlerden kaçar'],
+  mg: ['Mavi gül', 300, 'Mavi gülü görünce sesi titrer', 'Boyalı çiçek sevmez'],
   pa: ['Parfüm', 160, 'İyi bir kokuyu asla unutmaz', 'Parfüm başını ağrıtır'],
   tk: ['İnce bir kolye', 220, 'Işıltılı şeylere bakakalır', 'Pahalı takı onu rahatsız eder']
 };
@@ -127,7 +128,10 @@ const NASIL = [
   ['Buluş', 'Dosyasını oku, sevdiği yeri ve konuşma tarzını seç. Kıvılcım çizgiyi geçince sevgili olabilirsiniz.'],
   ['Yalan borçtur', 'O an puan getirir, sonra buluşmada ya da bir şantajcının mesajında geri döner.'],
   ['Herkes birbirini tanır', 'Eski sevgilinin arkadaşı yeni date\'in olabilir. Olanları sabah gazetesinden izle, istersen karış.'],
+  ['Takvim', 'Sol üstteki takvime dokun. Her mevsim 14 gün, içinde bir şenlik, bir büyük kutlama ve iki gezgin satıcı günü var. Doğum günlerini unutma.'],
+  ['Laf ağır yayılır', 'Gizli bir buluşma önce bir kişiye, sonra bir masaya, sonra mahalleye ulaşır. Kafeden ne konuşulduğunu öğren, istersen lafı değiştir.'],
   ['Günün', 'Sabah işe git, akşam buluş, gece uyu. Enerjin bitince mutfakta bir şeyler ye.'],
+  ['Evin', 'Salon ve bahçe aç, takımları tamamla, eşyaları parmağınla yerleştir. Bahçeye ektiğini her gün sula.'],
   ['Kasaba', 'Evlenince oyun bitmez. Çiftler evlere yerleşir, kira öder. Aynı kasabada yeni biri olarak da oynayabilirsin.'],
   ['Arkadaşlar', 'Mahallede Arkadaşlar düğmesine dokun, kasaba kur ve kodu yolla. Aynı kasabada 8 kişiye kadar oynarsınız.']
 ];

@@ -15,6 +15,6 @@ Oyna: https://berkeszr.github.io/kivilcim/
 | `kasaba.js` | Mahalleler, binalar, hedefler, evli çift sahneleri |
 | `sohbet.js` | Karşılaşma ve sohbet yazıları |
 | `hayat.js`, `soy.js` | Gazete, hayat amaçları, bayramlar, yeni nesil |
-| `uc.js` | Haritadaki 3B karakterleri çizen three.js alt kümesi (MIT) |
+| `takvim.js` | Takvim, şenlikler, bahçe ekinleri, söylenti basamakları |
 | `oyun.js` | Oyunun mantığı. Arkadaş kasabası Supabase üzerinden çalışır |
 | `img/`, `ses/` | Görseller ve İngilizce sesler |

@@ -5,7 +5,8 @@ const MAHALLE = [
   { ad: 'Göl kıyısı', img: 21, l: [[29.1, 70.6], [28.2, 71.4], [27.3, 71.9], [26.6, 72.8], [25.6, 73.6]], y: [21.7, 38.2, 55.7, 73.7, 92.4], k: 1.3, fiyat: 500, sv: 1 },
   { ad: 'Güz tepesi', img: 22, l: [[27.9, 71.9], [27, 73], [26.2, 73.5], [25, 74.3], [24.3, 75]], y: [25.5, 40, 55.7, 72.4, 90.7], k: 1.7, fiyat: 1200, sv: 2 },
   { ad: 'Sahil', img: 24, l: [[27.5, 72.5], [27.5, 72.5], [27.5, 72.5], [27.5, 72.5], [27.5, 72.5]], y: [22, 39.5, 57, 74.3, 92], k: 2.2, fiyat: 2500, sv: 3 },
-  { ad: 'Karlı yamaç', img: 25, l: [[26.7, 73.5], [26.7, 73.5], [26.7, 73.5], [26.7, 73.5], [26.7, 73.5]], y: [21.3, 39, 56.5, 74.4, 92.5], k: 2.8, fiyat: 5000, sv: 4 }
+  { ad: 'Karlı yamaç', img: 25, l: [[26.7, 73.5], [26.7, 73.5], [26.7, 73.5], [26.7, 73.5], [26.7, 73.5]], y: [21.3, 39, 56.5, 74.4, 92.5], k: 2.8, fiyat: 5000, sv: 4 },
+  { ad: 'Çarşı', img: 26, l: [[24, 76], [24, 76], [24, 76], [24, 76], [24, 76]], y: [21.5, 39, 56.5, 74, 91.5], fiyat: 600, sv: 1, is: 1 }
 ];
 const EVAD = ['', 'Kulübe', 'Aile evi', 'Villa', 'Konak'], EVFIYAT = [0, 250, 450, 1000, 2200], EVGELIR = [4, 10, 18, 32, 55];
 const RENKAD = ['Kırmızı', 'Mavi', 'Yeşil', 'Sarı'];
@@ -20,10 +21,23 @@ const BINA = {
   oku: ['Okul', 1300, 6, 'Çocuklu aileler günde çocuk başına 8 coin daha kazandırır.', 'Çocuk başına 8 coin daha'],
   sin: ['Sinema', 1600, 8, 'Çift buluşmaları ve ziyaretler dostluğu daha hızlı büyütür.', 'Daha da hızlı'],
   lun: ['Lunapark', 2200, 10, 'Bütün kasabanın mutluluğu 6 artar.', '6 mutluluk daha'],
-  bel: ['Belediye', 3000, 12, 'Kiralar her sabah kendiliğinden toplanır, gelir yüzde 15 artar.', 'Yüzde 15 daha']
+  bel: ['Belediye', 3000, 12, 'Kiralar her sabah kendiliğinden toplanır, gelir yüzde 15 artar.', 'Yüzde 15 daha'],
+  fir: ['Fırın', 450, 1, 'Evdeki bedava yemek 15 enerji daha verir.', '15 enerji daha'],
+  cic: ['Çiçekçi', 500, 1, 'Marketteki hediyeler yüzde 6 daha ucuzlar.', 'Yüzde 6 daha'],
+  pos: ['Postane', 700, 2, 'Rehberine bir kişi daha sığar.', 'Bir kişi daha'],
+  ham: ['Hamam', 950, 3, 'Sevgilinle ya da eşinle bağın her sabah 1 artar.', '1 daha'],
+  spo: ['Spor salonu', 1100, 4, 'Enerji sınırın 10 yükselir.', '10 enerji daha'],
+  muz: ['Müze', 1400, 5, 'Gezmeye gelenler her sabah 25 coin bırakır.', '25 coin daha'],
+  gar: ['Tren garı', 1800, 6, 'Maaşın yüzde 6, işletme kazançların yüzde 10 artar.', 'Bir o kadar daha'],
+  tiy: ['Tiyatro', 2100, 7, 'Şenlik ödüllerin yüzde 50 artar.', 'Yüzde 50 daha'],
+  goz: ['Gözlemevi', 2600, 9, 'Bütün zamanlama oyunları biraz yavaşlar.', 'Biraz daha yavaş'],
+  sta: ['Stadyum', 3800, 12, 'Bütün kasabanın mutluluğu 6 artar.', '6 mutluluk daha']
 };
-const BINASIRA = ['cop', 'kaf', 'dug', 'kut', 'res', 'sag', 'oku', 'sin', 'lun', 'bel'];
-const KSV = [[0, 'Mezra'], [8, 'Köy'], [30, 'Kasaba'], [75, 'İlçe'], [150, 'Şehir'], [280, 'Büyükşehir']];
+// Yolun ortasındaki süs yerleri: [ad, fiyat, resim genişliği]. Her biri o mahalledeki çiftlerin mutluluğunu 1 artırır
+const SUS = { heykel: ['Aşıklar heykeli', 260, 12], saat: ['Saat direği', 180, 9], tak: ['Çiçekli kemer', 220, 17], golet: ['Nilüfer göleti', 320, 17], tezgah: ['Pazar tezgahı', 150, 15], oyun: ['Çocuk parkı', 300, 17], cam: ['Dilek ağacı', 240, 14], bank: ['Banklı lamba', 120, 12] };
+const SUSYER = m => m === 0 ? [30.5, 69] : [30.5, 48, 65.5, 83];
+const BINASIRA = ['cop', 'kaf', 'dug', 'kut', 'res', 'sag', 'oku', 'sin', 'lun', 'bel', 'fir', 'cic', 'pos', 'ham', 'spo', 'muz', 'gar', 'tiy', 'goz', 'sta'];
+const KSV = [[0, 'Mezra'], [8, 'Köy'], [30, 'Kasaba'], [75, 'İlçe'], [150, 'Şehir'], [280, 'Büyükşehir'], [450, 'Metropol']];
 const COCUK = ['Deniz', 'Umut', 'Ada', 'Toprak', 'Nehir', 'Rüzgar', 'Güneş', 'Çınar', 'Yağmur', 'Derin', 'Ege', 'Defne', 'Kuzey', 'Mavi', 'Bulut', 'Ilgaz'];
 
 // Misafirlik ve ev sahipliği: [konuşan a ya da b, söz, [cevap, tarz], ...]
