@@ -53,7 +53,7 @@ const HI = (() => { // hediye çizimleri
 function yeniDurum(id) { return { v: 2, ben: id, coin: 250, gun: 1, saat: 0, enerji: 100, rehber: [], tan: [], gecmis: [], gorulen: [id], pas: 0, aday: null, bekleyen: 0, canta: {}, bilgi: {}, isGun: 0, dateGun: 0, evGun: 0, atisGun: 0, zam: 0, zamGun: 0, basari: 0, sokak: [], konusulan: [], ofis: [], bekle: [], sonEnt: '', giy: {}, dolap: [], esya: {}, tema: 'klasik', temalar: ['klasik'], hik: {}, kas: yeniKas() }; }
 function yeniKas() { return { gun: 1, ciftler: [], ev: { 10: { sv: 1, renk: 0 }, 13: { sv: 1, renk: 1 }, 15: { sv: 1, renk: 3 } }, ac: [0, 1], bina: {}, kis: {}, es: [], say: {}, sv: 0, ad: 'Entrika', flort: [], yasak: [], kus: [], eski: [], nesil: [], miras: [], isl: {}, gorev: { i: 0 } }; }
 const ANAHTAR = 'kivilcim-1';
-var KOL = {}, S = null, AYAR = { laf: true, ses: true, muzik: false, hiz: true };
+var KOL = {}, S = null, AYAR = { laf: true, ses: true, muzik: false, hiz: true, say: true };
 try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || '{}'); S = k.S || null; Object.assign(AYAR, k.AYAR); } catch (e) { }
 if (S && !S.v) S = Object.assign(yeniDurum(S.ben), { coin: S.coin + (S.bekleyen || 0), gun: S.gun, gecmis: S.gecmis || [], gorulen: S.gorulen || [], aday: S.aday || null, rehber: S.iliski ? [Object.assign({ hediye: [], mekan: [], konu: [], yalan: [], tarih: S.gun }, S.iliski)] : [] });
 if (S) S = Object.assign(yeniDurum(S.ben), S);
@@ -148,8 +148,8 @@ function kur() {
 }
 function nasil() { katman(`<h2 style="font-size:28px">Nasıl oynanır</h2><ul class="liste">${NASIL.map(([a, b]) => `<li><b>${a}.</b> ${b}</li>`).join('')}</ul><button class="btn" data-kapat>Anladım</button>`); }
 function ayarlar(oyunda) {
-  const s = (k, t) => `<div class="ayar"><span>${t}</span><button class="anahtar" role="switch" data-a="${k}" aria-label="${t}" aria-checked="${AYAR[k]}"></button></div>`;
-  const d = katman(`<h2 style="font-size:28px">Ayarlar</h2>${s('laf', 'Karakter sesleri (İngilizce)')}${s('ses', 'Ses efektleri')}${s('muzik', 'Müzik')}${s('hiz', 'Yazılar harf harf aksın')}${GEZ ? '<button class="btn sari" id="cikg">Kendi kasabana dön</button>' : ''}${oyunda && !GEZ ? '<button class="btn krem" id="cik">Ana menüye dön</button>' : ''}${S && !GEZ ? '<button class="btn krem" id="sil">Kaydı sil</button>' : ''}${GEZ ? '' : '<button class="btn krem" id="tasi">Kaydı başka yere taşı</button>'}${window.claude ? '<claude-share></claude-share>' : ''}<p style="font-size:13px;text-align:center;margin:0">Sürüm 27 Aralık, mevsim bileti</p><button class="btn" data-kapat>Tamam</button>`);
+  const s = (k, t) => `<div class="ayar"><span>${t}</span><button class="anahtar" role="switch" data-a="${k}" aria-label="${t.split('<')[0]}" aria-checked="${AYAR[k]}"></button></div>`;
+  const d = katman(`<h2 style="font-size:28px">Ayarlar</h2>${s('laf', 'Karakter sesleri (İngilizce)')}${s('ses', 'Ses efektleri')}${s('muzik', 'Müzik')}${s('hiz', 'Yazılar harf harf aksın')}${s('say', 'İsimsiz sayım<small class="soluk" style="display:block;font-size:13px">Kaç kişi oynadı, bileti kaç kişi açtı, onu sayar. Kim olduğunu göndermez.</small>')}${GEZ ? '<button class="btn sari" id="cikg">Kendi kasabana dön</button>' : ''}${oyunda && !GEZ ? '<button class="btn krem" id="cik">Ana menüye dön</button>' : ''}${S && !GEZ ? '<button class="btn krem" id="sil">Kaydı sil</button>' : ''}${GEZ ? '' : '<button class="btn krem" id="tasi">Kaydı başka yere taşı</button>'}${window.claude ? '<claude-share></claude-share>' : ''}<p style="font-size:13px;text-align:center;margin:0">Sürüm 27 Aralık, 3</p><button class="btn" data-kapat>Tamam</button>`);
   bag('[data-a]', b => { const k = b.dataset.a; AYAR[k] = !AYAR[k]; b.setAttribute('aria-checked', AYAR[k]); kaydet(); if (k === 'muzik') muzik(); if (k === 'laf') sus(); }, d);
   bag('#cik', () => menu(), d); bag('#cikg', () => { d.remove(); gezBit(); }, d); bag('#tasi', () => { d.remove(); kayitTasi(); }, d); bag('#sil', () => { d.remove(); onay('Kayıt silinsin mi?', 'Karakterin, coinlerin ve ilişki geçmişin kalıcı olarak gider.', 'Sil', () => { S = null; kaydet(); menu(); }); }, d);
 }
@@ -377,7 +377,7 @@ const KONUS_IK = { yeni: '<svg viewBox="0 0 30 26"><path d="M5 1h20a4 4 0 014 4v
 // Haritada dokunuş parmak kalkınca işlenir: hızlı kaydırmadan sonra tarayıcı ilk 'click'i yutabiliyor. Arkadan gelen asıl 'click' burada durur.
 let hayalet = null, elVar = -1e4;
 addEventListener('click', v => { if (v.isTrusted && v.detail && hayalet && performance.now() - hayalet[0] < 400 && Math.hypot(v.clientX - hayalet[1], v.clientY - hayalet[2]) < 32) { hayalet = null; v.stopPropagation(); v.preventDefault(); } }, true);
-function gez(yer, bas, not) {
+function gez(yer, bas, not) { sayGel();
   if ((yer === 'ark' && !ARK.d) || (yer === 'arkev' && !arkUye(ARK.ev))) { yer = 'sokak'; bas = null; } arkGecis(yer); if (arkDvt && yer === 'ev') setTimeout(() => $('#hr') && !$('.katman') && arkDavetGoster(), 900);
   if (!HARITA[yer]) yer = 'ev'; SECIM = false; if (yer === 'ev') evEngel(); if (/^m\d/.test(yer) && !GEZ && S.yer !== yer) saydir('kasaba');
   const h = HARITA[yer]; if (h.kur) h.kur(); S.kas.gazete = S.kas.gazete || null; if (S.bekleyen) { S.coin += S.bekleyen; S.bekleyen = 0; } S.yer = yer === 'sen' ? 'sokak' : yer; const yeniYer = acBak(); if (yeniYer) not = (not ? not + ' ' : '') + yeniYer; kaydet();
@@ -716,7 +716,7 @@ const esiKim = (c, id) => c.a === id ? c.b : c.a, benimki = c => c.a === S.ben |
 const adlar = c => kckTarif(`${ilk(ID[c.a])} ve ${ilk(ID[c.b])}`);
 const evi = c => c.ev ? K_().ev[c.ev] : null, evSahibi = k => K_().ciftler.find(c => c.ev === k);
 const mahNo = k => Math.floor(+k / 10), bosEvler = () => Object.keys(K_().ev).filter(k => !evSahibi(k));
-const saydir = k => { const s = K_().say; s[k] = (s[k] || 0) + 1; biletPuan(k); };
+const saydir = k => { const s = K_().say; s[k] = (s[k] || 0) + 1; biletPuan(k); (k === 'date' || k === 'altin') && say(k); };
 // aktif oyuncunun evlilik bağı ile kasabadaki mutluluk aynı sayıdır
 function esitle() { if (!S || !S.kas) return; const r = S.rehber.find(x => x.asama === 'evli'), c = r && evliMi(S.ben); if (c && esiKim(c, S.ben) === r.id) c.mut = r.bag; }
 const mutEkle = (c, d) => { if (d > 0 && yet('Sağlık')) d *= 1.5; if (benimki(c)) { const r = rel(esiKim(c, S.ben)); if (r) { oyna(r, d); c.mut = r.bag; return; } } c.mut = sinir(Math.round(c.mut + d), 0, 100); };
@@ -1356,7 +1356,7 @@ function biletVer(o, m) {
   if (esyaBenim(x)) { S.coin += 120; return '120 coin'; } const v = ESYA[x]; if (odaVar(v[8]) || v[8] === 2) esyaKoy(x); else S.esya[x] = [v[3], sinir(v[4], 58, 72)]; return v[0];
 }
 function biletPuan(k) {
-  const n = BILETPUAN[k]; if (!n || !S || !S.kas || GEZ) return; const b = bilet(), g = K_().gun; if (b.g !== g) { b.g = g; b.gp = 0; } const e = Math.min(n, BILETGUN - b.gp); if (e <= 0 || biletSv(b) >= BILET.length) return; const s0 = biletSv(b); b.p += e; b.gp += e; if (biletSv(b) === s0) return;
+  const n = BILETPUAN[k]; if (!n || !S || !S.kas || GEZ) return; const b = bilet(), g = K_().gun; if (b.g !== g) { b.g = g; b.gp = 0; } const e = Math.min(n, BILETGUN - b.gp); if (e <= 0 || biletSv(b) >= BILET.length) return; const s0 = biletSv(b); b.p += e; b.gp += e; if (biletSv(b) === s0) return; if (biletSv(b) >= BILET.length) say('tam');
   setTimeout(() => { if (!S || GEZ) return; const i = $('.takik'); i && i.classList.add('var'); if ($('.gtoast') || $('.gece') || $('.katman')) return; const t = document.createElement('div'); t.className = 'gtoast'; t.setAttribute('role', 'status'); t.innerHTML = `${BILIK}<span>Mevsim bileti ${biletSv(bilet())}. seviye, ödülün takvimde</span>`; app.append(t); setTimeout(() => t.remove(), 2600); }, 1500);
 }
 const BILIK = '<svg viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 000 4v4H3v-4a2 2 0 000-4z" fill="#f4502f" stroke="#2e141b" stroke-width="1.800" stroke-linejoin="round"/><path d="M12 8.200l1.200 2.500 2.700.3-2 1.900.5 2.700-2.400-1.300-2.400 1.300.5-2.700-2-1.900 2.700-.3z" fill="#ffc93c"/></svg>';
@@ -1364,7 +1364,7 @@ const TIK = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill=
 function biletGor(o, m) { const [t, x] = biletAc(o, m); return t === 'c' ? [COIN, `${x} coin`] : t === 'h' ? [HI[x], HEDIYE[x][0]] : t === 't' ? ['<img src="img/t_gul.webp" alt="">', 'Mavi gül tohumu'] : t === 'r' ? [`<b class="brenk" style="background:${BRENK[x][1]}"></b>`, `${BRENK[x][0]} rengi`] : [`<img src="img/${x}.webp" alt="">`, ESYA[x][0]]; }
 const biletAlt = () => { const b = bilet(), h = biletHazir(b).length; return h ? `${h} ödül hazır` : `${biletSv(b)}. seviye, ${MEVGUN - mgun() + 1} gün kaldı`; };
 function biletKart(kay = -1) {
-  const b = bilet(), m = mevsim(), sv = biletSv(b), h = biletHazir(b), son = sv >= BILET.length, ic = b.p % BILETSV;
+  say('bilet');   const b = bilet(), m = mevsim(), sv = biletSv(b), h = biletHazir(b), son = sv >= BILET.length, ic = b.p % BILETSV;
   const hucre = (y, i) => { const [s, ad] = biletGor(BILET[i][y], m), al = b.al[y].includes(i), hz = h.some(x => x[0] === y && x[1] === i), kl = y && !b.a; return `<button class="bh ${y ? 'alt' : ''} ${al ? 'al' : hz ? 'hz' : ''}" data-b="${y},${i}" ${hz ? '' : 'disabled'} aria-label="${ad}, ${al ? 'alındı' : hz ? 'almak için dokun' : kl ? 'altın yol kapalı' : `${i + 1}. seviyede`}"><i>${s}</i><span>${ad}</span>${hz ? '<em>Al</em>' : ''}${al ? `<u>${TIK}</u>` : kl ? `<u class="kl">${KILIT}</u>` : ''}</button>`; };
   const d = katman(`<div class="biust m${m}"><div><h2 style="font-size:25px">${MEVSIM[m]} bileti</h2><p>${son ? 'Hepsini açtın' : `${sv}. seviye<br>${sv + 1}. seviyeye ${BILETSV - ic} puan`}</p></div><img src="img/${BILETMEV[m][2]}.webp" alt=""></div><div class="bicub" role="img" aria-label="${son ? 100 : Math.round(ic / BILETSV * 100)} yüzde"><u style="width:${son ? 100 : ic / BILETSV * 100}%"></u></div>
   <p class="soluk" style="margin:0">Uyu, çalış, tanış, buluş, şenliğe katıl. Hepsi puan verir, günde en çok ${BILETGUN}. Mevsim bitmesine ${MEVGUN - mgun() + 1} gün var.</p>
@@ -1374,7 +1374,7 @@ function biletKart(kay = -1) {
   if (kay >= 0) K.scrollTop = kay; const yine = () => { const y = K.scrollTop; d.remove(); const c = $('.ust .hap:not(.gunhap)'); if (c) c.innerHTML = COIN + S.coin; const i = $('.takik'); i && i.classList.toggle('var', takVar()); biletKart(y); };
   const topla = l => { const m2 = Object.keys(TAKIM).filter(takimTam), ad = l.map(([y, i]) => { b.al[y].push(i); return biletVer(BILET[i][y], m); }); saydir('bilet'); const yt = Object.keys(TAKIM).find(t => takimTam(t) && !m2.includes(t)), bu = yt || l.some(([y, i]) => BILET[i][y][0] === 'e'); cal(bu ? 'buyuk' : 'coin'); kaydet(); yine(); if (yt) bilgiVer(`${TAKIM[yt][0]} tamam!`, `${TAKIM[yt][2]}.`); else if (bu || l.length > 1) bilgiVer('Senin oldu', `${ad.join(', ')}. ${l.some(([y, i]) => BILET[i][y][0] === 'e') ? 'Eşyaları evinde bulursun, yeri yoksa depoda bekler. ' : ''}${l.some(([y, i]) => BILET[i][y][0] === 'r') ? 'Rengi gardıroptan giyersin.' : ''}`); };
   bag('#bhep', () => topla(h), d); bag('[data-b]', x => topla([x.dataset.b.split(',').map(Number)]), d);
-  bag('#balt', () => { if (S.coin < BILETFIYAT) return bilgiVer('Coinin yetmiyor', `Altın yol ${BILETFIYAT} coin. Mesai yap, görev bitir, mevsim bitmeden dönersin. O zamana kadar kazandığın puanlar da sayılır.`); secenek('Altın yol açılsın mı?', `${BILETMEV[m].slice(1, 3).map(k => ESYA[k][0]).join(', ')}, ${BRENK[BILETMEV[m][3]][0].toLocaleLowerCase('tr')} rengi, hediyeler ve toplam ${BILET.reduce((t, x) => t + (x[1][0] === 'c' ? x[1][1] : 0), 0)} coin. Yalnız bu mevsim geçerli.`, [[`Aç (${BILETFIYAT} coin)`, () => { S.coin -= BILETFIYAT; b.a = 1; saydir('altin'); cal('buyuk'); kaydet(); yine(); }], ['Vazgeç', null, 'krem']]); }, d);
+  bag('#balt', () => { say('istek'); if (S.coin < BILETFIYAT) return bilgiVer('Coinin yetmiyor', `Altın yol ${BILETFIYAT} coin. Mesai yap, görev bitir, mevsim bitmeden dönersin. O zamana kadar kazandığın puanlar da sayılır.`); secenek('Altın yol açılsın mı?', `${BILETMEV[m].slice(1, 3).map(k => ESYA[k][0]).join(', ')}, ${BRENK[BILETMEV[m][3]][0].toLocaleLowerCase('tr')} rengi, hediyeler ve toplam ${BILET.reduce((t, x) => t + (x[1][0] === 'c' ? x[1][1] : 0), 0)} coin. Yalnız bu mevsim geçerli.`, [[`Aç (${BILETFIYAT} coin)`, () => { S.coin -= BILETFIYAT; b.a = 1; saydir('altin'); cal('buyuk'); kaydet(); yine(); }], ['Vazgeç', null, 'krem']]); }, d);
 }
 function biletGece(haber) { const b = bilet(); if (b.not) { haber.push(b.not); delete b.not; } for (let i = 0; i < 4; i++) if (takimTam('mev' + i)) S.coin += 15; }
 // ---------- görevler: üstte her zaman bir hedef durur, bitince ödül alınır ve sıradaki gelir ----------
@@ -1615,6 +1615,16 @@ function arkPano() {
   if (l[0] && S.kas.ark) { S.kas.ark.o = Math.max(yeni, l[0][0].i); kaydet(); const r = $('#arkpano .rozet'); r && r.remove(); }
   bag('[data-ya]', async b => { b.disabled = true; const r = await arkYap('yalanla', null, { o: +b.dataset.ya }); d.remove(); if (r.hata) return arkHata(r.hata); const o = ARK.d.olay.find(x => x.i === +b.dataset.ya), u = o && arkUye(o.kim); r.sonuc.acik ? (cal('iyi'), bilgiVer('Yalan ortaya çıktı', `Lafı çıkaran ${u ? u.ad : 'komşu'} idi. Kaybettiğin 2 puan geri geldi, onun 3 puanı gitti.`)) : bilgiVer('Kimse inanmadı', 'Ne kadar anlatsan o kadar gülüyorlar. Zamanla unutulur.'); }, d);
 }
+// ---------- isimsiz sayaç: her cihaz bir işi günde bir kez "bir kişi daha" diye bildirir; ad, kayıt ya da kimlik gitmez ----------
+const SAYAN = 'entrika-say', sayGun = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()), sayVar = () => AYAR.say !== false && !GEZ && (window.SAYDENE || (location.hostname === 'berkeszr.github.io' && !navigator.webdriver));
+let SAY = null, sayDur = 0; const sayYolda = new Set(); try { SAY = JSON.parse(localStorage.getItem(SAYAN)); } catch (e) { } if (!SAY || typeof SAY !== 'object' || !SAY.g) SAY = { ilk: S ? 'eski' : '', g: {} };
+async function say(...ne) {
+  try {
+    if (!sayVar() || navigator.onLine === false || Date.now() < sayDur) return; const b = sayGun(); ne = ne.filter(x => SAY.g[x] !== b && !sayYolda.has(x)); if (!ne.length) return; ne.forEach(x => sayYolda.add(x));
+    const r = await sunucu('say', { p_ne: ne }); ne.forEach(x => sayYolda.delete(x)); if (!r.ok) { sayDur = Date.now() + 60000; return; } ne.forEach(x => SAY.g[x] = b); if (ne.includes('yeni')) SAY.ilk = b; try { localStorage.setItem(SAYAN, JSON.stringify(SAY)); } catch (e) { }
+  } catch (e) { }
+}
+function sayGel() { if (!S) return; const f = /^\d/.test(SAY.ilk) ? Math.round((Date.parse(sayGun()) - Date.parse(SAY.ilk)) / 864e5) : -1; say('oyuncu', ...(SAY.ilk ? [] : ['yeni']), ...(f === 1 ? ['d1'] : f === 7 ? ['d7'] : [])); }
 // ---------- sokakta karşılaşma ----------
 async function karsilas(c) {
   const r = rel(c.id), e = eskisi(c.id), yer = S.yer, geri = m => gez(yer, null, m);

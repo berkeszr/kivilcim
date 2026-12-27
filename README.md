@@ -16,5 +16,5 @@ Oyna: https://berkeszr.github.io/kivilcim/
 | `sohbet.js` | Karşılaşma ve sohbet yazıları |
 | `hayat.js`, `soy.js` | Gazete, hayat amaçları, bayramlar, yeni nesil |
 | `takvim.js` | Takvim, şenlikler, bahçe ekinleri, söylenti basamakları |
-| `oyun.js` | Oyunun mantığı. Arkadaş kasabası Supabase üzerinden çalışır |
+| `oyun.js` | Oyunun mantığı. Arkadaş kasabası ve isimsiz günlük sayaç Supabase üzerinden çalışır |
 | `img/`, `ses/` | Görseller ve İngilizce sesler |
